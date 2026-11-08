@@ -1,0 +1,19 @@
+{
+  "name": "stridecheck",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "concurrently --names api,web --prefix-colors blue,magenta \"pnpm --filter @stridecheck/api dev\" \"pnpm --filter @stridecheck/web dev\"",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "migrate": "pnpm --filter @stridecheck/api migrate",
+    "seed": "pnpm --filter @stridecheck/api seed"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
