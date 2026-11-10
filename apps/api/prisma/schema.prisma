@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// The connection URL is configured in prisma.config.ts (read from DATABASE_URL).
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PATIENT
+  CLINICIAN
+}
+
+enum AlertStatus {
+  OPEN
+  ACKNOWLEDGED
+}
+
+enum AlertRuleCode {
+  SEVERE_ITEM
+  WORSENING
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         Role
+  displayName  String
+  createdAt    DateTime @default(now())
+
+  patientProfile     PatientProfile?  @relation("PatientUser")
+  assignedPatients   PatientProfile[] @relation("PatientClinician")
+  acknowledgedAlerts Alert[]
+  auditLogs          AuditLog[]
+}
+
+model PatientProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  clinicianUserId String
+  pathway         String
+  patientRef      String   @unique
+  startedAt       DateTime
+
+  user      User @relation("PatientUser", fields: [userId], references: [id])
+  clinician User @relation("PatientClinician", fields: [clinicianUserId], references: [id])
+
+  responses    Response[]
+  exercisePlan ExercisePlan?
+  alerts       Alert[]
+
+  @@index([clinicianUserId])
+}
+
+model Questionnaire {
+  id       String  @id @default(uuid())
+  code     String
+  version  Int
+  title    String
+  items    Json
+  isActive Boolean @default(false)
+
+  responses  Response[]
+  alertRules AlertRule[]
+
+  @@unique([code, version])
+}
+
+model Response {
+  id               String   @id @default(uuid())
+  patientProfileId String
+  questionnaireId  String
+  submittedAt      DateTime
+  checkInDate      DateTime @db.Date
+  answers          Json
+  totalScore       Int
+  createdAt        DateTime @default(now())
+
+  patientProfile PatientProfile @relation(fields: [patientProfileId], references: [id])
+  questionnaire  Questionnaire  @relation(fields: [questionnaireId], references: [id])
+
+  alerts Alert[]
+
+  @@unique([patientProfileId, checkInDate])
+  @@index([patientProfileId, submittedAt])
+}
+
+model ExercisePlan {
+  id               String   @id @default(uuid())
+  patientProfileId String   @unique
+  items            Json
+  updatedAt        DateTime @updatedAt
+
+  patientProfile PatientProfile @relation(fields: [patientProfileId], references: [id])
+}
+
+model AlertRule {
+  id              String        @id @default(uuid())
+  questionnaireId String
+  code            AlertRuleCode
+  params          Json
+  isActive        Boolean       @default(true)
+
+  questionnaire Questionnaire @relation(fields: [questionnaireId], references: [id])
+
+  alerts Alert[]
+}
+
+model Alert {
+  id                   String      @id @default(uuid())
+  patientProfileId     String
+  responseId           String
+  ruleId               String
+  status               AlertStatus @default(OPEN)
+  createdAt            DateTime    @default(now())
+  acknowledgedByUserId String?
+  acknowledgedAt       DateTime?
+
+  patientProfile PatientProfile @relation(fields: [patientProfileId], references: [id])
+  response       Response       @relation(fields: [responseId], references: [id])
+  rule           AlertRule      @relation(fields: [ruleId], references: [id])
+  acknowledgedBy User?          @relation(fields: [acknowledgedByUserId], references: [id])
+
+  @@index([patientProfileId, status])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorUserId String
+  action      String
+  entityType  String
+  entityId    String
+  at          DateTime @default(now())
+  meta        Json
+
+  actor User @relation(fields: [actorUserId], references: [id])
+}

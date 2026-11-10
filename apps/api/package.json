@@ -5,13 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/index.ts",
+    "postinstall": "prisma generate",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "migrate": "echo \"migrate: not implemented yet\"",
+    "migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
     "seed": "echo \"seed: not implemented yet\""
   },
   "dependencies": {
+    "@prisma/client": "^7.10.1",
     "@stridecheck/shared": "workspace:*",
     "express": "^5.3.0"
   },
@@ -20,6 +23,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
     "eslint": "^10.0.0",
+    "prisma": "^7.10.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "vitest": "^4.1.0"
