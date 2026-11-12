@@ -92,7 +92,7 @@ All routes are under `/api/v1`.
 
 | Method | Path | Role | Behaviour |
 |---|---|---|---|
-| POST | `/auth/login` | public | bcrypt compare; generic failure message; rate limited to 5 attempts per 15 minutes per IP; sets the JWT cookie |
+| POST | `/auth/login` | public | bcrypt compare; generic failure message; rate limited to 5 failed attempts per 15 minutes per IP (successful logins are not counted); sets the JWT cookie |
 | POST | `/auth/logout` | any | clears the cookie |
 | GET | `/auth/me` | any | `{ id, role, displayName }` |
 | GET | `/questionnaires/:code` | any | the active version with items |
@@ -191,7 +191,7 @@ Numbered so tasks can refer to them.
 4. FHIR mapping produces the expected `resourceType`, `linkId`s and values; snapshot.
 
 **API integration, `apps/api`, Supertest against `stridecheck_test`**
-5. Login: success sets the cookie; wrong password 401 with the generic message; sixth attempt in the window 429.
+5. Login: success sets the cookie; wrong password 401 with the generic message; sixth failed attempt in the window 429.
 6. Check-in: 201, stored, total computed; second the same day 409.
 7. A severe check-in creates an `Alert` and an `AuditLog` row; the notifier is mocked and called once with no names.
 8. Clinician list: assigned patients only; sort order; `daysSinceCheckIn` correct.

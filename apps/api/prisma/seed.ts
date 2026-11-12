@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { prisma } from "../src/db.ts";
+import { prisma } from "../src/lib/db.ts";
 
 // Demo credentials, shown on the login page. Synthetic accounts only.
 const DEMO_PASSWORD = "stridecheck-demo";

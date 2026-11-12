@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createApp } from "./index.ts";
+import { createApp } from "./app.ts";
 
 describe("createApp", () => {
   it("returns an Express app", () => {
