@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@stridecheck/shared": "workspace:*",
+    "@tanstack/react-query": "^5.107.1",
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -26,6 +27,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.5",
     "jsdom": "^31.0.0",
+    "msw": "^2.15.0",
     "tailwindcss": "^4",
     "typescript": "~6.0.3",
     "vitest": "^4.1.0"
