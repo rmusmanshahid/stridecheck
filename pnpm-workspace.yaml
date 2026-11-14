@@ -4,5 +4,7 @@ packages:
 allowBuilds:
   '@prisma/engines': true
   prisma: true
+  # Denied: its postinstall only copies a browser service worker; the tests use msw/node.
+  msw: false
 minimumReleaseAgeExclude:
   - concurrently@10.0.7
