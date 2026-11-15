@@ -1,0 +1,17 @@
+# Keeps secrets, local installs and build output out of the Docker build context.
+.env
+.env.*
+.git
+.github
+.claude
+docs
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+**/.DS_Store
+# Regenerated inside the image by the API's postinstall (prisma generate).
+apps/api/src/generated
