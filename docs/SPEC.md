@@ -221,7 +221,7 @@ Numbered so tasks can refer to them.
 
 - Three Railway services: `postgres`; `api` from `apps/api/Dockerfile`, no public domain, port 3001; `web` from `apps/web/Dockerfile`, public HTTPS domain, port 3000.
 - Dockerfiles are multi-stage on `node:26-slim`, built from the workspace root so pnpm resolves `@stridecheck/shared`; the install must run the approved scripts so `prisma generate` produces the client (it is not in git). The `api` container runs `prisma migrate deploy` and then `node src/index.ts`. Next.js uses `output: "standalone"`.
-- Variables. `api`: `DATABASE_URL`, `JWT_SECRET`, `SNS_TOPIC_ARN`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `NODE_ENV=production`, `PORT=3001`. `web`: `API_INTERNAL_URL`, `NODE_ENV=production`, `PORT=3000`.
+- Variables. `api`: `DATABASE_URL` (the Postgres private URL with `?sslmode=require&uselibpqcompat=true` appended), `JWT_SECRET`, `SNS_TOPIC_ARN`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `NODE_ENV=production`, `PORT=3001`, `TRUST_PROXY_HOPS=2`. `web`: `API_INTERNAL_URL`, `NODE_ENV=production`, `PORT=3000`.
 - Both services deploy from `main` only after the GitHub checks pass. There is no deploy job in GitHub Actions.
 - The production database is seeded once, by hand.
 
