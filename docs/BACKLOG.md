@@ -37,7 +37,7 @@ Estimates assume the assistant types and the human reviews.
 - [x] **S1.9 Deploy gating** *(human task)* (15 min). Both services deploy from `main` only, with "wait for CI" enabled. *Done:* a pull request merged to `main` triggers a deploy only after the checks pass.
 - [x] **S1.10 Production seed and smoke test** *(human task)* (20 min). Seed once via the public proxy URL; log in on the public URL as both users over HTTPS. *Done:* login works in production.
 - [x] **S1.11 Deploy on merge, verified** *(human task)* (10 min). Merge a trivial change to `main`; watch CI pass, Railway deploy, and the change appear. *Done:* seen once end to end.
-- [ ] **S1.12 ADR-002** (15 min). `docs/adr/002-railway-deployment.md`: why Railway for this build, the same-origin proxy design, and what an AWS migration would look like (ECS, RDS, Secrets Manager, a load balancer with a certificate).
+- [x] **S1.12 ADR-002** (15 min). `docs/adr/002-railway-deployment.md`: why Railway for this build, the same-origin proxy design, and what an AWS migration would look like (ECS, RDS, Secrets Manager, a load balancer with a certificate).
 
 *Walking skeleton complete when:* live URL, login in production, CI green on pull requests, merge to `main` deploys. From here every stage ends with a merge that goes live.
 
