@@ -2,15 +2,24 @@ import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
 import { getConfig } from "./lib/config.ts";
+import { type Notifier, createNotifier } from "./lib/notifier.ts";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.ts";
 import { requestLogger } from "./middleware/request-logger.ts";
 import { authRouter } from "./routes/auth.ts";
 import { healthRouter } from "./routes/health.ts";
+import { patientsRouter } from "./routes/patients.ts";
+import { questionnairesRouter } from "./routes/questionnaires.ts";
+
+export type CreateAppOptions = {
+  // Defaults to SNS in production and the console elsewhere; tests pass a mock.
+  notifier?: Notifier;
+};
 
 // Builds the app without listening, so tests can import it. Throws if the
 // configuration is invalid (for example a short JWT_SECRET).
-export function createApp(): Express {
+export function createApp(options: CreateAppOptions = {}): Express {
   const config = getConfig();
+  const notifier = options.notifier ?? createNotifier(config);
   const app = express();
 
   // Number of proxies in front of the API whose X-Forwarded-For is trusted;
@@ -27,6 +36,8 @@ export function createApp(): Express {
 
   app.use("/api/v1", healthRouter());
   app.use("/api/v1/auth", authRouter());
+  app.use("/api/v1/questionnaires", questionnairesRouter());
+  app.use("/api/v1/patients", patientsRouter({ notifier }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -15,6 +15,9 @@ export type AppConfig = {
   jwtSecret: string;
   webOrigin: string;
   trustProxyHops: number;
+  // Where alert notifications are published in production. Required there;
+  // locally and in tests the console notifier is used and this may be unset.
+  sns: { topicArn: string; region: string } | undefined;
 };
 
 const MIN_JWT_SECRET_LENGTH = 32;
@@ -38,13 +41,21 @@ function readConfig(): AppConfig {
     throw new Error(`JWT_SECRET must be set and at least ${MIN_JWT_SECRET_LENGTH} characters`);
   }
 
+  const isProduction = nodeEnv === "production";
+  const snsTopicArn = process.env["SNS_TOPIC_ARN"] ?? "";
+  const awsRegion = process.env["AWS_REGION"] ?? "";
+  if (isProduction && (!snsTopicArn || !awsRegion)) {
+    throw new Error("SNS_TOPIC_ARN and AWS_REGION must be set in production");
+  }
+
   return {
     nodeEnv,
-    isProduction: nodeEnv === "production",
+    isProduction,
     port: readInteger("PORT", 3001, 1, 65535),
     jwtSecret,
     webOrigin: process.env["WEB_ORIGIN"] || "http://localhost:3000",
     trustProxyHops: readInteger("TRUST_PROXY_HOPS", 0, 0, 10),
+    sns: snsTopicArn && awsRegion ? { topicArn: snsTopicArn, region: awsRegion } : undefined,
   };
 }
 

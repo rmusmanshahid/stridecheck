@@ -10,6 +10,7 @@ export type ErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "RATE_LIMITED"
+  | "ALREADY_SUBMITTED_TODAY"
   | "INTERNAL_ERROR";
 
 export type ErrorDetail = { field: string; message: string };

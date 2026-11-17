@@ -5,6 +5,7 @@
 const ALLOWED_FIELDS = [
   "userId",
   "patientRef",
+  "ruleCode",
   "role",
   "method",
   "path",
