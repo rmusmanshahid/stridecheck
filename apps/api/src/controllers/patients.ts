@@ -4,9 +4,11 @@ import { prisma } from "../lib/db.ts";
 import { HttpError, parseWith } from "../lib/errors.ts";
 import { type Notifier, notifyAll } from "../lib/notifier.ts";
 import { sessionOf } from "../middleware/auth.ts";
+import { listPatientAlerts } from "../services/alerts.ts";
 import { submitCheckIn } from "../services/check-in.ts";
 
-// The patient's own routes, under /patients/me. Patients never see alerts.
+// The patient's own routes, under /patients/me (patients never see alerts),
+// and the clinician's routes on one assigned patient, under /patients/:id.
 
 const dateOnly = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -83,3 +85,76 @@ export function submitResponse(notifier: Notifier): RequestHandler {
     res.status(201).json(responseBody(response));
   };
 }
+
+// --- Clinician routes on one patient ---------------------------------------
+// The patient must be assigned to the signed-in clinician. That condition is
+// part of each query's where clause; no row means 403, whether the patient is
+// someone else's or does not exist (the API does not reveal which).
+
+const patientParams = z.strictObject({ id: z.uuid() });
+const alertsQuery = z.strictObject({ status: z.enum(["OPEN", "ACKNOWLEDGED"]).optional() });
+const forbidden = () => new HttpError(403, "FORBIDDEN", "Not allowed");
+
+// GET /patients/:id: the patient's profile. Writes the PATIENT_VIEWED audit
+// row in the same transaction as the read.
+export const getPatient: RequestHandler = async (req, res) => {
+  const { id } = parseWith(patientParams, req.params);
+  const clinicianUserId = sessionOf(res).userId;
+  const profile = await prisma.$transaction(async (tx) => {
+    const found = await tx.patientProfile.findFirst({
+      where: { id, clinicianUserId },
+      select: {
+        id: true,
+        patientRef: true,
+        pathway: true,
+        startedAt: true,
+        user: { select: { displayName: true } },
+        exercisePlan: { select: { items: true } },
+      },
+    });
+    if (!found) throw forbidden();
+    // `meta` holds ids and codes only (SPEC §4); nothing more is needed here.
+    await tx.auditLog.create({
+      data: { actorUserId: clinicianUserId, action: "PATIENT_VIEWED", entityType: "PatientProfile", entityId: id, meta: {} },
+    });
+    return found;
+  });
+  res.json({
+    id: profile.id,
+    patientRef: profile.patientRef,
+    name: profile.user.displayName,
+    pathway: profile.pathway,
+    startedAt: profile.startedAt.toISOString(),
+    exercisePlan: profile.exercisePlan?.items ?? [],
+  });
+};
+
+// GET /patients/:id/responses?from=&to=: the patient's responses, newest first.
+export const listPatientResponses: RequestHandler = async (req, res) => {
+  const { id } = parseWith(patientParams, req.params);
+  const { from, to } = parseWith(responsesQuery, req.query);
+  const profile = await prisma.patientProfile.findFirst({
+    where: { id, clinicianUserId: sessionOf(res).userId },
+    select: {
+      responses: {
+        where: {
+          checkInDate: {
+            ...(from ? { gte: new Date(`${from}T00:00:00Z`) } : {}),
+            ...(to ? { lte: new Date(`${to}T00:00:00Z`) } : {}),
+          },
+        },
+        orderBy: { checkInDate: "desc" },
+        select: { id: true, submittedAt: true, checkInDate: true, totalScore: true, answers: true },
+      },
+    },
+  });
+  if (!profile) throw forbidden();
+  res.json(profile.responses.map(responseBody));
+};
+
+// GET /patients/:id/alerts?status=: the patient's alerts, newest first.
+export const listPatientAlertsHandler: RequestHandler = async (req, res) => {
+  const { id } = parseWith(patientParams, req.params);
+  const { status } = parseWith(alertsQuery, req.query);
+  res.json(await listPatientAlerts(sessionOf(res).userId, id, status));
+};

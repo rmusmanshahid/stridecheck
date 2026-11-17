@@ -5,7 +5,9 @@ import { getConfig } from "./lib/config.ts";
 import { type Notifier, createNotifier } from "./lib/notifier.ts";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.ts";
 import { requestLogger } from "./middleware/request-logger.ts";
+import { alertsRouter } from "./routes/alerts.ts";
 import { authRouter } from "./routes/auth.ts";
+import { cliniciansRouter } from "./routes/clinicians.ts";
 import { healthRouter } from "./routes/health.ts";
 import { patientsRouter } from "./routes/patients.ts";
 import { questionnairesRouter } from "./routes/questionnaires.ts";
@@ -38,6 +40,8 @@ export function createApp(options: CreateAppOptions = {}): Express {
   app.use("/api/v1/auth", authRouter());
   app.use("/api/v1/questionnaires", questionnairesRouter());
   app.use("/api/v1/patients", patientsRouter({ notifier }));
+  app.use("/api/v1/clinicians", cliniciansRouter());
+  app.use("/api/v1/alerts", alertsRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);
