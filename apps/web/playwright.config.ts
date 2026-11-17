@@ -7,6 +7,11 @@ const CI = Boolean(process.env.CI);
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: CI,
+  // In CI, `next dev` builds each page the first time it is opened, which can
+  // take longer than the default 5 s (S2.5 to S2.7 failed intermittently
+  // waiting for /patient after sign-in). Locally the pages are usually built
+  // already, so the default stays and slow pages still show up quickly.
+  expect: { timeout: CI ? 20_000 : 5_000 },
   use: {
     baseURL: "http://localhost:3000",
     trace: "retain-on-failure",
