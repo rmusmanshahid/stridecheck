@@ -1,6 +1,8 @@
+import { DAILY_REHAB_CHECKIN, totalScore } from "@stridecheck/shared";
 import bcrypt from "bcryptjs";
 import type { Express } from "express";
 import request from "supertest";
+import type { Prisma } from "../src/generated/prisma/client.ts";
 import type { Role } from "../src/generated/prisma/enums.ts";
 import { prisma } from "../src/lib/db.ts";
 import { SESSION_COOKIE } from "../src/lib/session.ts";
@@ -68,4 +70,91 @@ export function setCookies(headers: Record<string, unknown>): string[] {
   const value = headers["set-cookie"];
   if (Array.isArray(value)) return value.map(String);
   return typeof value === "string" ? [value] : [];
+}
+
+// The exercise plan given to the check-in test patient.
+export const TEST_PLAN = [
+  { id: "heel-slides", name: "Heel slides", targetPerDay: 3 },
+  { id: "quad-sets", name: "Quad sets", targetPerDay: 3 },
+  { id: "straight-leg-raises", name: "Straight leg raises", targetPerDay: 2 },
+];
+
+export type CheckInSetup = {
+  patient: TestUser;
+  clinician: TestUser;
+  patientProfileId: string;
+  patientRef: string;
+  questionnaireId: string;
+  ruleIds: { severeItem: string; worsening: string };
+};
+
+// What a check-in needs: the active v1 questionnaire from the shared constant,
+// the two alert rules with the seeded parameters, a clinician, and one patient
+// (SC-T001) assigned to them with a three-exercise plan. Synthetic people only.
+export async function createCheckInSetup(): Promise<CheckInSetup> {
+  const questionnaire = await prisma.questionnaire.create({
+    data: {
+      code: DAILY_REHAB_CHECKIN.code,
+      version: DAILY_REHAB_CHECKIN.version,
+      title: DAILY_REHAB_CHECKIN.title,
+      items: DAILY_REHAB_CHECKIN.items,
+      isActive: true,
+    },
+  });
+  const severeItem = await prisma.alertRule.create({
+    data: { questionnaireId: questionnaire.id, code: "SEVERE_ITEM", params: { threshold: 8 } },
+  });
+  const worsening = await prisma.alertRule.create({
+    data: { questionnaireId: questionnaire.id, code: "WORSENING", params: { delta: 5, window: 7, minPrior: 3 } },
+  });
+  const clinician = await createUser({ email: "dr.checkin@example.test", role: "CLINICIAN" });
+  const patient = await createUser({
+    email: "patient.checkin@example.test",
+    role: "PATIENT",
+    displayName: "Test Patient Checkin",
+  });
+  const profile = await prisma.patientProfile.create({
+    data: {
+      userId: patient.id,
+      clinicianUserId: clinician.id,
+      pathway: "Test pathway",
+      patientRef: "SC-T001",
+      startedAt: new Date("2026-01-01T09:00:00Z"),
+      exercisePlan: { create: { items: TEST_PLAN } },
+    },
+  });
+  return {
+    patient,
+    clinician,
+    patientProfileId: profile.id,
+    patientRef: profile.patientRef,
+    questionnaireId: questionnaire.id,
+    ruleIds: { severeItem: severeItem.id, worsening: worsening.id },
+  };
+}
+
+// An earlier check-in on `date` ("YYYY-MM-DD"), for building history.
+export async function createResponse(
+  setup: CheckInSetup,
+  date: string,
+  scores: { pain: number; fatigue: number; mobility: number },
+): Promise<void> {
+  const answers: Prisma.InputJsonObject = { ...scores, exercises: [] };
+  await prisma.response.create({
+    data: {
+      patientProfileId: setup.patientProfileId,
+      questionnaireId: setup.questionnaireId,
+      submittedAt: new Date(`${date}T11:00:00Z`),
+      checkInDate: new Date(`${date}T00:00:00Z`),
+      answers,
+      totalScore: totalScore({ ...scores, exercises: [] }),
+    },
+  });
+}
+
+// "YYYY-MM-DD" plus or minus whole days, as calendar arithmetic.
+export function addDays(date: string, days: number): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString().slice(0, 10);
 }
