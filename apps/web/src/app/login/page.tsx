@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EmergencyBanner } from "@/components/emergency-banner";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in · StrideCheck" };
@@ -13,9 +14,7 @@ const DEMO_PASSWORD = "stridecheck-demo";
 export default function LoginPage() {
   return (
     <main id="main" className="mx-auto flex max-w-md flex-col gap-6 px-4 py-10">
-      <p className="rounded border-2 border-amber-700 bg-amber-50 px-4 py-3 font-medium">
-        Demo with synthetic data. Not for clinical use. In an emergency call 999.
-      </p>
+      <EmergencyBanner />
       <h1 className="text-2xl font-bold">Sign in to StrideCheck</h1>
       <LoginForm />
       <section aria-labelledby="demo-accounts" className="rounded border border-slate-400 px-4 py-3">
