@@ -11,6 +11,7 @@ export type ErrorCode =
   | "NOT_FOUND"
   | "RATE_LIMITED"
   | "ALREADY_SUBMITTED_TODAY"
+  | "ALREADY_ACKNOWLEDGED"
   | "INTERNAL_ERROR";
 
 export type ErrorDetail = { field: string; message: string };
