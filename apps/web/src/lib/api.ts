@@ -9,6 +9,7 @@ export type ApiErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "RATE_LIMITED"
+  | "ALREADY_SUBMITTED_TODAY"
   | "INTERNAL_ERROR"
   | "UNKNOWN";
 
