@@ -59,7 +59,7 @@ Estimates assume the assistant types and the human reviews.
 - [x] **S3.3 Clinician pages** (90 min). `/clinician`: table with the SPEC §7 columns, sorted as the API returns it; alert rows carry an icon and the word "Alert"; trend shown as an arrow with text ("worsening"); badge "No check-in for N days" when N ≥ 3; the table scrolls inside its own container on narrow screens. `/clinician/patients/[id]`: three 30-day charts (pain, fatigue, mobility) each with a text summary, the responses table, and an alerts panel listing open alerts with an Acknowledge button that removes the row on success. Every screen shows the `patientRef`. (The "View as FHIR" link is added in S5.2.) *Done:* acknowledge in the browser drops the alert count on the list.
 - [x] **S3.4 Component tests** (30 min). Test 14 (a row shows the "Alert" text and icon when `openAlerts > 0`; the badge appears at 3 days) and test 15 (Acknowledge calls the API and removes the row). *Done:* green; mutation-checked.
 - [x] **S3.5 Browser test** (20 min). Test 17: clinician logs in, sees the severe patient at the top with an alert, opens the record, acknowledges, the alert count drops. *Done:* passes locally and in CI.
-- [ ] **S3.6 Merge, deploy, verify in production** *(human task)* (10 min). The live clinician list shows SC-0003 and SC-0005 first; acknowledge works. *Done:* checked on the live URL.
+- [x] **S3.6 Merge, deploy, verify in production** *(human task)* (10 min). The live clinician list shows SC-0003 and SC-0005 first; acknowledge works. *Done:* checked on the live URL.
 
 *Core complete here. Stages 4 to 6 are cut from the bottom up if time is short: Stage 5, then Stage 6, then Stage 4.*
 
