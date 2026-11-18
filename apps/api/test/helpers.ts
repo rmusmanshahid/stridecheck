@@ -133,23 +133,75 @@ export async function createCheckInSetup(): Promise<CheckInSetup> {
   };
 }
 
-// An earlier check-in on `date` ("YYYY-MM-DD"), for building history.
+// A check-in on `date` ("YYYY-MM-DD"), for building history. Returns its id.
 export async function createResponse(
-  setup: CheckInSetup,
+  target: Pick<CheckInSetup, "patientProfileId" | "questionnaireId">,
   date: string,
   scores: { pain: number; fatigue: number; mobility: number },
-): Promise<void> {
+): Promise<string> {
   const answers: Prisma.InputJsonObject = { ...scores, exercises: [] };
-  await prisma.response.create({
+  const response = await prisma.response.create({
     data: {
-      patientProfileId: setup.patientProfileId,
-      questionnaireId: setup.questionnaireId,
+      patientProfileId: target.patientProfileId,
+      questionnaireId: target.questionnaireId,
       submittedAt: new Date(`${date}T11:00:00Z`),
       checkInDate: new Date(`${date}T00:00:00Z`),
       answers,
       totalScore: totalScore({ ...scores, exercises: [] }),
     },
+    select: { id: true },
   });
+  return response.id;
+}
+
+// Not a bcrypt hash, so these accounts can never sign in. Patients that only
+// need to exist (in a clinician's list) skip the cost-12 hashing.
+const NO_SIGN_IN = "!cannot-sign-in";
+
+// A patient assigned to `clinicianUserId`, with a synthetic identity derived
+// from the reference. Returns the profile id.
+export async function createPatient(options: { clinicianUserId: string; patientRef: string }): Promise<string> {
+  const { clinicianUserId, patientRef } = options;
+  const user = await prisma.user.create({
+    data: {
+      email: `${patientRef.toLowerCase()}@example.test`,
+      passwordHash: NO_SIGN_IN,
+      role: "PATIENT",
+      displayName: `Test Patient ${patientRef}`,
+    },
+    select: { id: true },
+  });
+  const profile = await prisma.patientProfile.create({
+    data: {
+      userId: user.id,
+      clinicianUserId,
+      pathway: "Test pathway",
+      patientRef,
+      startedAt: new Date("2026-01-01T09:00:00Z"),
+    },
+    select: { id: true },
+  });
+  return profile.id;
+}
+
+// An alert on a response. Returns its id.
+export async function createAlert(options: {
+  patientProfileId: string;
+  responseId: string;
+  ruleId: string;
+  status?: "OPEN" | "ACKNOWLEDGED";
+}): Promise<string> {
+  const alert = await prisma.alert.create({
+    data: {
+      patientProfileId: options.patientProfileId,
+      responseId: options.responseId,
+      ruleId: options.ruleId,
+      status: options.status ?? "OPEN",
+      ...(options.status === "ACKNOWLEDGED" ? { acknowledgedAt: new Date() } : {}),
+    },
+    select: { id: true },
+  });
+  return alert.id;
 }
 
 // "YYYY-MM-DD" plus or minus whole days, as calendar arithmetic.
