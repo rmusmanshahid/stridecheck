@@ -107,12 +107,17 @@ export function AlertsPanel({ patientId }: { patientId: string }) {
                   if (element) buttons.current.set(alert.id, element);
                   else buttons.current.delete(alert.id);
                 }}
+                // The accessible name says which alert this is. Set with
+                // aria-label rather than visually hidden text, because some
+                // engines join hidden text without its leading space
+                // ("Acknowledgesevere…", found in S3.4); it starts with the
+                // visible word, so the visible label stays in the name.
+                aria-label={`${pendingId === alert.id ? "Acknowledging" : "Acknowledge"} ${describeAlert(alert)}`}
                 disabled={pendingId === alert.id}
                 onClick={() => onAcknowledge(alert, index)}
                 className="min-h-11 rounded bg-slate-900 px-4 py-2 font-semibold text-white disabled:opacity-60"
               >
                 {pendingId === alert.id ? "Acknowledging…" : "Acknowledge"}
-                <span className="sr-only"> {describeAlert(alert)}</span>
               </button>
             </li>
           ))}
