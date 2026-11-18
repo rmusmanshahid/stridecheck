@@ -1,9 +1,9 @@
 import type { RequestHandler } from "express";
-import { z } from "zod";
 import { prisma } from "../lib/db.ts";
 import { HttpError, parseWith } from "../lib/errors.ts";
 import { type Notifier, notifyAll } from "../lib/notifier.ts";
 import { sessionOf } from "../middleware/auth.ts";
+import { alertsQuery, patientParams, responsesQuery } from "../schemas/patients.ts";
 import { listPatientAlerts } from "../services/alerts.ts";
 import { submitCheckIn } from "../services/check-in.ts";
 
@@ -50,14 +50,6 @@ export const getMyProfile: RequestHandler = async (_req, res) => {
   });
 };
 
-// Optional London dates ("YYYY-MM-DD"), both inclusive, on checkInDate.
-const responsesQuery = z
-  .strictObject({ from: z.iso.date().optional(), to: z.iso.date().optional() })
-  .refine((query) => !query.from || !query.to || query.from <= query.to, {
-    message: "from must not be after to",
-    path: ["from"],
-  });
-
 // GET /patients/me/responses?from=&to=: own responses, newest first.
 export const listMyResponses: RequestHandler = async (req, res) => {
   const { from, to } = parseWith(responsesQuery, req.query);
@@ -91,8 +83,6 @@ export function submitResponse(notifier: Notifier): RequestHandler {
 // part of each query's where clause; no row means 403, whether the patient is
 // someone else's or does not exist (the API does not reveal which).
 
-const patientParams = z.strictObject({ id: z.uuid() });
-const alertsQuery = z.strictObject({ status: z.enum(["OPEN", "ACKNOWLEDGED"]).optional() });
 const forbidden = () => new HttpError(403, "FORBIDDEN", "Not allowed");
 
 // GET /patients/:id: the patient's profile. Writes the PATIENT_VIEWED audit

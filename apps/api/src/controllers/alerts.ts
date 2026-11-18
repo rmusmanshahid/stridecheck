@@ -1,10 +1,8 @@
 import type { RequestHandler } from "express";
-import { z } from "zod";
 import { parseWith } from "../lib/errors.ts";
 import { sessionOf } from "../middleware/auth.ts";
+import { alertParams } from "../schemas/alerts.ts";
 import { acknowledgeAlert } from "../services/alerts.ts";
-
-const alertParams = z.strictObject({ id: z.uuid() });
 
 // POST /alerts/:id/acknowledge: 200 with the acknowledged alert; 403 unless
 // the alert belongs to one of the caller's patients; 409 if already done.

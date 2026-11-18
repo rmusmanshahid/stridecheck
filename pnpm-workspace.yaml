@@ -6,5 +6,7 @@ allowBuilds:
   prisma: true
   # Denied: its postinstall only copies a browser service worker; the tests use msw/node.
   msw: false
+  # Denied: its postinstall reports installs to Scarf (third-party analytics); Swagger UI works without it.
+  '@scarf/scarf': false
 minimumReleaseAgeExclude:
   - concurrently@10.0.7
