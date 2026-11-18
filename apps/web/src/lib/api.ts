@@ -10,6 +10,7 @@ export type ApiErrorCode =
   | "NOT_FOUND"
   | "RATE_LIMITED"
   | "ALREADY_SUBMITTED_TODAY"
+  | "ALREADY_ACKNOWLEDGED"
   | "INTERNAL_ERROR"
   | "UNKNOWN";
 
