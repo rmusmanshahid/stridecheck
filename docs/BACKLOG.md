@@ -65,7 +65,7 @@ Estimates assume the assistant types and the human reviews.
 
 ### Stage 4: Vertical slice, API documentation (about 45 min)
 
-- [ ] **S4.1 OpenAPI from the existing schemas** (45 min). `@asteasolutions/zod-to-openapi` registry built from the zod schemas already in use; `GET /openapi.json`; Swagger UI at `GET /docs`; both public. *Done:* `/docs` on the live URL lists every route in SPEC §4 with request and response schemas.
+- [x] **S4.1 OpenAPI from the existing schemas** (45 min). `@asteasolutions/zod-to-openapi` registry built from the zod schemas already in use; `GET /openapi.json`; Swagger UI at `GET /docs`; both public. *Done:* `/docs` on the live URL lists every route in SPEC §4 with request and response schemas.
 
 ### Stage 5: Vertical slice, FHIR export (about 2.5 h)
 
