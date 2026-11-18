@@ -1,6 +1,5 @@
 import bcrypt from "bcryptjs";
 import type { RequestHandler } from "express";
-import { z } from "zod";
 import { getConfig } from "../lib/config.ts";
 import { prisma } from "../lib/db.ts";
 import { HttpError, parseWith } from "../lib/errors.ts";
@@ -11,11 +10,7 @@ import {
   signSession,
 } from "../lib/session.ts";
 import { sessionOf } from "../middleware/auth.ts";
-
-const loginBody = z.strictObject({
-  email: z.email(),
-  password: z.string().min(1),
-});
+import { loginBody } from "../schemas/auth.ts";
 
 // A cost-12 bcrypt hash of random bytes nobody knows. Comparing against it when
 // the email is unknown makes that case take as long as a wrong password.
