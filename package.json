@@ -16,6 +16,7 @@
     "seed": "pnpm --filter @stridecheck/api seed"
   },
   "devDependencies": {
+    "@types/node": "^26.6.6",
     "concurrently": "^10.0.7"
   }
 }

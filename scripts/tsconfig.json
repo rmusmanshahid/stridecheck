@@ -1,0 +1,16 @@
+{
+  // For editors and a manual check (`packages/shared/node_modules/.bin/tsc -p scripts`).
+  // Node runs these scripts directly with type stripping. The repo root's package.json
+  // has no "type", so NodeNext would treat them as CommonJS, while Node detects their
+  // ES module syntax at runtime; "bundler" resolution matches how they actually run.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["*.ts"]
+}
