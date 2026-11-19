@@ -9,6 +9,7 @@ import { alertsRouter } from "./routes/alerts.ts";
 import { authRouter } from "./routes/auth.ts";
 import { cliniciansRouter } from "./routes/clinicians.ts";
 import { docsRouter } from "./routes/docs.ts";
+import { fhirRouter } from "./routes/fhir.ts";
 import { healthRouter } from "./routes/health.ts";
 import { patientsRouter } from "./routes/patients.ts";
 import { questionnairesRouter } from "./routes/questionnaires.ts";
@@ -43,6 +44,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
   app.use("/api/v1/patients", patientsRouter({ notifier }));
   app.use("/api/v1/clinicians", cliniciansRouter());
   app.use("/api/v1/alerts", alertsRouter());
+  app.use("/api/v1/fhir", fhirRouter());
   app.use("/api/v1", docsRouter());
 
   app.use(notFoundHandler);

@@ -92,3 +92,4 @@ Accessible markup was built in S1.4, S2.5 and S3.3; this stage verifies it.
 
 - [ ] Regression test for the 401 redirect loop fixed in S2.5.
 - [ ] Use explicit selects in getMyProfile and the check-in service (S2.3 queries still use include).
+- [ ] Write an audit row for FHIR reads of a patient's responses (S5.2 writes none; SPEC §4 lists three audit actions).

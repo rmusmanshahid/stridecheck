@@ -101,6 +101,7 @@ export function PatientRecord() {
                 caption={`${record.data.patientRef} check-ins, newest first`}
                 captionId="record-caption"
                 exerciseName={exerciseName}
+                fhirHref={(responseId) => `/api/v1/fhir/QuestionnaireResponse/${responseId}`}
               />
             )}
           </section>

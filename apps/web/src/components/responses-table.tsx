@@ -3,7 +3,8 @@ import { longDate } from "@/lib/dates";
 // A table of check-ins, newest first, used on the patient's history page and
 // on the clinician's patient record. It scrolls inside its own container on
 // narrow screens, and that container can be reached and scrolled with the
-// keyboard.
+// keyboard. On the clinician's record each row also links to the check-in as
+// FHIR JSON (SPEC §7); the patient's history has no such column.
 
 export type ResponseRow = {
   id: string;
@@ -17,9 +18,11 @@ type Props = {
   caption: string;
   captionId: string;
   exerciseName: (id: string) => string;
+  // The URL of a check-in as FHIR JSON; the column appears only when given.
+  fhirHref?: (responseId: string) => string;
 };
 
-export function ResponsesTable({ responses, caption, captionId, exerciseName }: Props) {
+export function ResponsesTable({ responses, caption, captionId, exerciseName, fhirHref }: Props) {
   return (
     <div role="region" aria-labelledby={captionId} tabIndex={0} className="overflow-x-auto">
       <table className="w-full border-collapse text-left">
@@ -34,6 +37,7 @@ export function ResponsesTable({ responses, caption, captionId, exerciseName }: 
             <th scope="col" className="py-2 pr-4">Mobility</th>
             <th scope="col" className="py-2 pr-4">Total</th>
             <th scope="col" className="py-2 pr-4">Exercises completed</th>
+            {fhirHref && <th scope="col" className="py-2 pr-4">FHIR</th>}
           </tr>
         </thead>
         <tbody>
@@ -51,6 +55,21 @@ export function ResponsesTable({ responses, caption, captionId, exerciseName }: 
                   ? "None"
                   : response.answers.exercises.map(exerciseName).join(", ")}
               </td>
+              {fhirHref && (
+                <td className="py-2 pr-4 whitespace-nowrap">
+                  {/* A plain link: the target is the API (through the /api proxy), not a page.
+                      The name adds the date, so each link is distinct; it starts with the
+                      visible text. (A visually hidden span would put a stray space before
+                      the comma: browsers treat it as a separate block.) */}
+                  <a
+                    href={fhirHref(response.id)}
+                    aria-label={`View as FHIR, check-in of ${longDate(response.checkInDate)}`}
+                    className="font-medium text-blue-800 underline"
+                  >
+                    View as FHIR
+                  </a>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

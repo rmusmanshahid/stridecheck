@@ -12,6 +12,7 @@ import type { AlertRuleCode } from "../generated/prisma/enums.ts";
 import { prisma } from "../lib/db.ts";
 import { HttpError, parseWith } from "../lib/errors.ts";
 import type { AlertNotification } from "../lib/notifier.ts";
+import { readStored, storedItems } from "../schemas/questionnaires.ts";
 
 // A patient's daily check-in (SPEC §3 and §4): validate the answers against the
 // active questionnaire and the patient's own exercise plan, score them, then in
@@ -33,25 +34,11 @@ export type CheckInResult = {
   alerts: AlertNotification[];
 };
 
-// Stored JSON is read through these schemas, so a malformed row stops the
-// request with a 500 instead of being trusted.
-const storedItems = z.array(
-  z.discriminatedUnion("type", [
-    z.object({ linkId: z.string(), text: z.string(), type: z.literal("integer"), min: z.int(), max: z.int() }),
-    z.object({ linkId: z.string(), text: z.string(), type: z.literal("choice-multiple") }),
-  ]),
-);
+// Stored JSON is read through these schemas (with readStored), so a malformed
+// row stops the request with a 500 instead of being trusted.
 const storedPlan = z.array(z.object({ id: z.string(), name: z.string(), targetPerDay: z.number() }));
 const severeItemParams = z.object({ threshold: z.number() });
 const worseningParams = z.object({ delta: z.number(), window: z.int().positive(), minPrior: z.int().nonnegative() });
-
-function readStored<T extends z.ZodType>(schema: T, value: unknown, what: string): z.infer<T> {
-  const result = schema.safeParse(value);
-  if (!result.success) {
-    throw new Error(`Stored ${what} is not valid`);
-  }
-  return result.data;
-}
 
 // The request body: exactly the questionnaire's linkIds, nothing else. Scales
 // are whole numbers within the item's range; `exercises` lists ids from the
