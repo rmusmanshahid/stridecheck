@@ -11,3 +11,12 @@ export { totalScore } from "./scoring.ts";
 export { evaluateSevereItem, evaluateWorsening } from "./rules.ts";
 export type { SevereItemParams, WorseningParams } from "./rules.ts";
 export { checkInDate } from "./check-in-date.ts";
+export { toFhirQuestionnaire, toFhirQuestionnaireResponse } from "./fhir.ts";
+export type {
+  FhirAnswer,
+  FhirQuestionnaire,
+  FhirQuestionnaireItem,
+  FhirQuestionnaireResponse,
+  FhirQuestionnaireResponseItem,
+  ResponseForFhir,
+} from "./fhir.ts";
