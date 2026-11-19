@@ -4,6 +4,7 @@ import { alertBody, alertParams } from "../schemas/alerts.ts";
 import { loginBody, sessionUser } from "../schemas/auth.ts";
 import { patientListRow } from "../schemas/clinicians.ts";
 import { errorBody, healthBody } from "../schemas/common.ts";
+import { fhirQuestionnaire, fhirQuestionnaireResponse, fhirResponseParams } from "../schemas/fhir.ts";
 import {
   alertsQuery,
   checkInBodyV1,
@@ -16,8 +17,8 @@ import {
 import { questionnaireBody, questionnaireParams } from "../schemas/questionnaires.ts";
 
 // The OpenAPI document (SPEC §4), built from the same zod schemas the routes
-// validate with (src/schemas). Only routes that exist are listed; the FHIR
-// routes arrive in S5. test/openapi.test.ts checks every mounted route is
+// validate with (src/schemas). Only routes that exist are listed.
+// test/openapi.test.ts checks every mounted route is
 // documented and that real responses match their documented schemas.
 
 const json = <T extends z.ZodType>(schema: T) => ({ content: { "application/json": { schema } } });
@@ -185,6 +186,38 @@ function buildRegistry(): OpenAPIRegistry {
       401: NOT_SIGNED_IN,
       403: WRONG_ROLE_OR_UNASSIGNED,
       409: error("Already acknowledged"),
+    },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/fhir/Questionnaire/{code}",
+    summary: "Clinician: the active version of a questionnaire as a FHIR R4 Questionnaire",
+    security: signedIn,
+    request: { params: questionnaireParams },
+    responses: {
+      200: { description: "The FHIR Questionnaire", content: { "application/fhir+json": { schema: fhirQuestionnaire } } },
+      400: INVALID,
+      401: NOT_SIGNED_IN,
+      403: WRONG_ROLE_OR_UNASSIGNED,
+      404: error("No active questionnaire with this code"),
+    },
+  });
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/fhir/QuestionnaireResponse/{responseId}",
+    summary: "Clinician: one check-in of an assigned patient as a FHIR R4 QuestionnaireResponse",
+    description: "Points at the exact questionnaire version the patient answered.",
+    security: signedIn,
+    request: { params: fhirResponseParams },
+    responses: {
+      200: {
+        description: "The FHIR QuestionnaireResponse",
+        content: { "application/fhir+json": { schema: fhirQuestionnaireResponse } },
+      },
+      400: INVALID,
+      401: NOT_SIGNED_IN,
+      403: WRONG_ROLE_OR_UNASSIGNED,
     },
   });
 

@@ -15,6 +15,9 @@ export type AppConfig = {
   jwtSecret: string;
   webOrigin: string;
   trustProxyHops: number;
+  // The base of the FHIR canonical URLs, e.g. "<origin>/api/v1" (SPEC §5);
+  // no trailing slash. Required in production.
+  fhirBaseUrl: string;
   // Where alert notifications are published in production. Required there;
   // locally and in tests the console notifier is used and this may be unset.
   sns: { topicArn: string; region: string } | undefined;
@@ -47,6 +50,10 @@ function readConfig(): AppConfig {
   if (isProduction && (!snsTopicArn || !awsRegion)) {
     throw new Error("SNS_TOPIC_ARN and AWS_REGION must be set in production");
   }
+  const fhirBaseUrl = (process.env["FHIR_BASE_URL"] ?? "").replace(/\/+$/, "");
+  if (isProduction && !fhirBaseUrl) {
+    throw new Error("FHIR_BASE_URL must be set in production");
+  }
 
   return {
     nodeEnv,
@@ -55,6 +62,7 @@ function readConfig(): AppConfig {
     jwtSecret,
     webOrigin: process.env["WEB_ORIGIN"] || "http://localhost:3000",
     trustProxyHops: readInteger("TRUST_PROXY_HOPS", 0, 0, 10),
+    fhirBaseUrl: fhirBaseUrl || "http://localhost:3000/api/v1",
     sns: snsTopicArn && awsRegion ? { topicArn: snsTopicArn, region: awsRegion } : undefined,
   };
 }
