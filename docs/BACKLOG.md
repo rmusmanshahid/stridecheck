@@ -72,7 +72,7 @@ Estimates assume the assistant types and the human reviews.
 - [x] **S5.1 Mapping in `packages/shared`** (45 min). Pure functions: questionnaire row → FHIR R4 `Questionnaire` (`url` built from the code, `version`, `status: active`, one `item` per questionnaire item with `linkId`, `text`, `type`); response row plus its questionnaire → `QuestionnaireResponse` (`status: completed`, `questionnaire` as `<canonical url>|<version>`, `subject` `Patient/<patientProfileId>`, `authored` from `submittedAt`, one `item` per `linkId` with `valueInteger` for the scales and one `valueString` per completed exercise). Test 4: expected `resourceType`, `linkId`s and values; snapshot. *Done:* green.
 - [x] **S5.2 Endpoints and link** (30 min). `GET /fhir/Questionnaire/:code` and `GET /fhir/QuestionnaireResponse/:responseId`, clinician only, the second with the assigned check and 403; add the "View as FHIR" link on `/clinician/patients/[id]` that opens the JSON. Test 11 (both return the mapped resource; 403 when unassigned). *Done:* green; link works in the browser.
 - [x] **S5.3 Round trip against HAPI** (45 min). `scripts/fhir-roundtrip.ts` in the SPEC §5 order: `POST .../QuestionnaireResponse/$validate` (stop on any `error`; record warnings), `POST .../QuestionnaireResponse` (keep the id), `GET .../QuestionnaireResponse/{id}` and compare items. Synthetic data only. Outputs into `docs/fhir-validation.md`. *Done:* the document shows all three results.
-- [ ] **S5.4 ADR-003 and deploy** (15 min). `docs/adr/003-fhir-shaped-export.md`; merge and deploy.
+- [x] **S5.4 ADR-003 and deploy** (15 min). `docs/adr/003-fhir-shaped-export.md`; merge and deploy.
 
 ### Stage 6: Accessibility pass (about 1.5 h)
 
