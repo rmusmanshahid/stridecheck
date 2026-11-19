@@ -58,15 +58,18 @@ export function ResponsesTable({ responses, caption, captionId, exerciseName, fh
               {fhirHref && (
                 <td className="py-2 pr-4 whitespace-nowrap">
                   {/* A plain link: the target is the API (through the /api proxy), not a page.
-                      The name adds the date, so each link is distinct; it starts with the
-                      visible text. (A visually hidden span would put a stray space before
-                      the comma: browsers treat it as a separate block.) */}
+                      It opens in a new tab, so the record stays open; the arrow shows that,
+                      and the name says it. The name adds the date, so each link is distinct;
+                      it starts with the visible text. (A visually hidden span would put a
+                      stray space before the comma: browsers treat it as a separate block.) */}
                   <a
                     href={fhirHref(response.id)}
-                    aria-label={`View as FHIR, check-in of ${longDate(response.checkInDate)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View as FHIR, check-in of ${longDate(response.checkInDate)}, opens in a new tab`}
                     className="font-medium text-blue-800 underline"
                   >
-                    View as FHIR
+                    View as FHIR <span aria-hidden="true">↗</span>
                   </a>
                 </td>
               )}
