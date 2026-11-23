@@ -7,6 +7,10 @@ const CI = Boolean(process.env.CI);
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: CI,
+  // One file at a time in CI, so the files run in alphabetical order and the
+  // accessibility scan (test 18) sees SC-0001's check-in form before test 16
+  // submits it. Locally Playwright's default (parallel) stays.
+  workers: CI ? 1 : undefined,
   // In CI, `next dev` builds each page the first time it is opened, which can
   // take longer than the default 5 s (S2.5 to S2.7 failed intermittently
   // waiting for /patient after sign-in). Locally the pages are usually built
