@@ -77,7 +77,7 @@ Estimates assume the assistant types and the human reviews.
 ### Stage 6: Accessibility pass (about 1.5 h)
 
 Accessible markup was built in S1.4, S2.5 and S3.3; this stage verifies it.
-- [ ] **S6.1 Automated scan** (45 min). Test 18: `@axe-core/playwright` on `/login`, `/patient` and `/clinician`, failing on serious or critical violations; fix what it finds. *Done:* green in CI.
+- [x] **S6.1 Automated scan** (45 min). Test 18: `@axe-core/playwright` on `/login`, `/patient` and `/clinician`, failing on serious or critical violations; fix what it finds. *Done:* green in CI.
 - [ ] **S6.2 Manual checks and record** *(human task)* (45 min). Keyboard-only walk through both flows; contrast at WCAG 2.1 AA checked with the browser tools; heading order; chart summaries read by a screen reader (VoiceOver or NVDA). Record findings and fixes in `docs/accessibility.md`. *Done:* document committed.
 
 ### Stage 7: Hardening and documentation (about 3.5 h)
