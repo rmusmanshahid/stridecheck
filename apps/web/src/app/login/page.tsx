@@ -4,34 +4,21 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in · StrideCheck" };
 
-// Synthetic accounts created by `pnpm seed`.
-const DEMO_ACCOUNTS = [
-  { role: "Clinician", email: "dr.khan@example.test" },
-  { role: "Patient", email: "patient.one@example.test" },
-];
-const DEMO_PASSWORD = "stridecheck-demo";
-
+// /login: the banner, one line on what StrideCheck is, the form, and the demo
+// accounts box. The box is rendered by LoginForm, because its "Use" buttons
+// fill in the form's fields.
 export default function LoginPage() {
   return (
     <main id="main" className="mx-auto flex max-w-md flex-col gap-6 px-4 py-10">
       <EmergencyBanner />
-      <h1 className="text-2xl font-bold">Sign in to StrideCheck</h1>
-      <LoginForm />
-      <section aria-labelledby="demo-accounts" className="rounded border border-slate-400 px-4 py-3">
-        <h2 id="demo-accounts" className="font-semibold">
-          Demo accounts
-        </h2>
-        <ul className="mt-2 flex flex-col gap-1">
-          {DEMO_ACCOUNTS.map((account) => (
-            <li key={account.email}>
-              {account.role}: <span className="font-mono">{account.email}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2">
-          Password for both: <span className="font-mono">{DEMO_PASSWORD}</span>
+      <div>
+        <h1 className="text-2xl font-bold">Sign in to StrideCheck</h1>
+        <p className="mt-2 text-slate-700">
+          A demo of a rehabilitation check-in pathway: patients send a short daily check-in, and clinicians see their
+          patients sorted by concern, with alerts.
         </p>
-      </section>
+      </div>
+      <LoginForm />
     </main>
   );
 }
