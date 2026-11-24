@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { EmergencyBanner } from "@/components/emergency-banner";
 import { LoadingPlaceholder } from "@/components/loading-placeholder";
 import { addDays } from "@/lib/dates";
+import { dailyTarget } from "@/lib/exercise-target";
 import { useMyProfile, useMyResponses, useQuestionnaire } from "@/lib/patient-api";
 import { CheckInForm } from "./check-in-form";
 import { ScoresChart } from "./scores-chart";
@@ -97,7 +98,7 @@ export function PatientHome() {
               <ul className="flex list-disc flex-col gap-1 pl-5">
                 {profile.data.exercisePlan.map((exercise) => (
                   <li key={exercise.id}>
-                    {exercise.name}: {exercise.targetPerDay} {exercise.targetPerDay === 1 ? "time" : "times"} a day
+                    {exercise.name}: {dailyTarget(exercise.targetPerDay)}
                   </li>
                 ))}
               </ul>
