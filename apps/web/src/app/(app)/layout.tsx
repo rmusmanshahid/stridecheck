@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { LoadingPlaceholder } from "@/components/loading-placeholder";
 import { SignedInShell } from "./signed-in-shell";
 
 // With Cache Components, usePathname() in the shell suspends on pages whose
@@ -11,7 +12,7 @@ export default function SignedInLayout({ children }: { children: ReactNode }) {
     <Suspense
       fallback={
         <main id="main" className="mx-auto max-w-3xl px-4 py-10">
-          <p role="status">Loading…</p>
+          <LoadingPlaceholder label="Loading…" shape="page" />
         </main>
       }
     >

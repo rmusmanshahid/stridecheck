@@ -105,7 +105,10 @@ export function LoginForm() {
             className="rounded border border-border px-3 py-2"
           />
         </div>
-        <p role="alert" className="min-h-6 text-danger">
+        {/* Always in the page, so errors are announced. While empty it is
+            visually hidden (sr-only takes it out of the flow, so it adds no
+            gap above Sign in) but stays in the accessibility tree (U1.4). */}
+        <p role="alert" className="text-danger empty:sr-only">
           {error}
         </p>
         <button

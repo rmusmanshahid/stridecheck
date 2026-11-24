@@ -3,6 +3,7 @@
 import { checkInDate } from "@stridecheck/shared";
 import { useEffect, useRef, useState } from "react";
 import { EmergencyBanner } from "@/components/emergency-banner";
+import { LoadingPlaceholder } from "@/components/loading-placeholder";
 import { addDays } from "@/lib/dates";
 import { useMyProfile, useMyResponses, useQuestionnaire } from "@/lib/patient-api";
 import { CheckInForm } from "./check-in-form";
@@ -52,7 +53,7 @@ export function PatientHome() {
         {saved ? SAVED_MESSAGE : ""}
       </p>
 
-      {loading && <p role="status">Loading your check-in…</p>}
+      {loading && <LoadingPlaceholder label="Loading your check-in…" shape="card" />}
 
       {failed && (
         <div role="alert" className="flex flex-col items-start gap-3">

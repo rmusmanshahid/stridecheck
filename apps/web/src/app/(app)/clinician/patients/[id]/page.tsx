@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { LoadingPlaceholder } from "@/components/loading-placeholder";
 import { PatientRecord } from "./patient-record";
 
 // The signed-in layout shows a loading state until /auth/me answers, so this
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "Patient record · StrideCheck" };
 // shell, and is fixed by the boundary in (app)/layout.tsx.)
 export default function Page() {
   return (
-    <Suspense fallback={<p role="status">Loading the patient record…</p>}>
+    <Suspense fallback={<LoadingPlaceholder label="Loading the patient record…" shape="page" />}>
       <PatientRecord />
     </Suspense>
   );

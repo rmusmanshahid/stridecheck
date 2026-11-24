@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, NetworkError } from "@/lib/api";
 import { type PatientAlert, type RuleCode, useAcknowledgeAlert, useOpenAlerts } from "@/lib/clinician-api";
 import { longDate } from "@/lib/dates";
-import { WarningIcon } from "../../patients-table";
+import { LoadingPlaceholder } from "@/components/loading-placeholder";
+import { WarningIcon } from "@/components/warning-icon";
 
 // The patient's open alerts, each with an Acknowledge button whose accessible
 // name says which alert it is. On success the row goes, the result is
@@ -82,7 +83,7 @@ export function AlertsPanel({ patientId }: { patientId: string }) {
           {failure}
         </p>
       )}
-      {alerts.isPending && <p role="status">Loading alerts…</p>}
+      {alerts.isPending && <LoadingPlaceholder label="Loading alerts…" shape="lines" />}
       {alerts.isError && <p role="alert">The alerts could not be loaded.</p>}
       {alerts.data && alerts.data.length === 0 && <p>No open alerts.</p>}
       {alerts.data && alerts.data.length > 0 && (

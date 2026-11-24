@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { LoadingPlaceholder } from "@/components/loading-placeholder";
 import { apiFetch } from "@/lib/api";
 import { homeFor, useMe, type Role } from "@/lib/session";
 
@@ -74,7 +75,7 @@ export function SignedInShell({ children }: { children: ReactNode }) {
   if (!allowed) {
     return (
       <main id="main" className="mx-auto max-w-3xl px-4 py-10">
-        <p role="status">Loading…</p>
+        <LoadingPlaceholder label="Loading…" shape="page" />
       </main>
     );
   }
