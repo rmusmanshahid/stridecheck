@@ -75,7 +75,7 @@ export function PatientHome() {
       {!loading && !failed && questionnaire.data && profile.data && responses.data && (
         <>
           {checkedInToday ? (
-            <section aria-labelledby="done-title">
+            <section aria-labelledby="done-title" className="card">
               <h2 id="done-title" className="text-xl font-bold">
                 You have checked in today
               </h2>
@@ -93,7 +93,7 @@ export function PatientHome() {
 
           <ScoresChart responses={responses.data} today={today} />
 
-          <section aria-labelledby="plan-title" className="flex flex-col gap-2">
+          <section aria-labelledby="plan-title" className="card flex flex-col gap-2">
             <h2 id="plan-title" className="text-xl font-bold">
               Your exercise plan
             </h2>

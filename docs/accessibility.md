@@ -65,3 +65,19 @@ From U1.1 the web app's colours come from named tokens in `apps/web/src/app/glob
 Disabled buttons (60% opacity, only while a request is in flight) are exempt from the contrast requirement. The chart colours did not change; they now come from one module, `apps/web/src/lib/chart-colors.ts`, and their ratios are in the S6.1 section above.
 
 **Findings and fixes:** none. Every pair with a requirement passes.
+
+## Page background and cards (U1.2)
+
+From U1.2 the page behind the content is `page` (slate-50, #f8fafc) and each section sits on a white card (`surface`), so every pair in the U1.1 table still applies inside cards and the header. These pairs are the ones drawn directly on the page background, computed the same way:
+
+| Pair | Ratio | Needs |
+|---|---|---|
+| Headings and text on the page: `ink` on `page` | 17.04:1 | 4.5:1 |
+| Login description: `muted` on `page` | 9.90:1 | 4.5:1 |
+| Links on the page ("See all your check-ins", "Back to your patients"): `primary` on `page` | 8.43:1 | 4.5:1 |
+| "Try again" outline on the page: `border` on `page` | 4.55:1 | 3:1 (non-text) |
+| Emergency banner outline on the page: `warning-border` on `page` | 4.82:1 | 3:1 (non-text) |
+| Focus ring on the page: `focus` on `page` | 6.41:1 | 3:1 (non-text) |
+| Card outline on the page: `line` on `page` | 1.42:1 | none (decorative: each card's heading says what it is) |
+
+**Findings and fixes:** none. Every pair with a requirement passes. At 390 px no page scrolls sideways (`/login`, `/patient`, `/patient/history`, `/clinician`, a patient record), and wide tables still scroll inside their own container, now inside a card.

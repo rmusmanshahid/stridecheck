@@ -40,7 +40,7 @@ export function ScoresChart({ responses, today }: Props) {
   const summary = summariseScores(responses);
 
   return (
-    <section aria-labelledby="scores-title" className="flex flex-col gap-3">
+    <section aria-labelledby="scores-title" className="card flex flex-col gap-3">
       <h2 id="scores-title" className="text-xl font-bold">
         Your scores over the last 14 days
       </h2>

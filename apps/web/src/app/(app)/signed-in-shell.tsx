@@ -65,10 +65,14 @@ export function SignedInShell({ children }: { children: ReactNode }) {
     );
   }
 
+  // Clinician pages hold wide tables and three charts, so they get a wider
+  // column; patient pages stay narrow. The header lines up with the page.
+  const width = user.role === "CLINICIAN" ? "max-w-6xl" : "max-w-3xl";
+
   return (
     <>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+      <header className="border-b border-line bg-surface">
+        <div className={`mx-auto flex ${width} flex-wrap items-center justify-between gap-4 px-4 py-3`}>
           <p className="font-bold">StrideCheck</p>
           <div className="flex items-center gap-4">
             <p>Signed in as {user.displayName}</p>
@@ -82,12 +86,12 @@ export function SignedInShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {logoutFailed && (
-          <p role="alert" className="mx-auto max-w-3xl px-4 pb-3 text-danger">
+          <p role="alert" className={`mx-auto ${width} px-4 pb-3 text-danger`}>
             Could not log out. Try again.
           </p>
         )}
       </header>
-      <main id="main" className="mx-auto max-w-3xl px-4 py-10">
+      <main id="main" className={`mx-auto ${width} px-4 py-10`}>
         {children}
       </main>
     </>

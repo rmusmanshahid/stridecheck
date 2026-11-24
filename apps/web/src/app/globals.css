@@ -20,6 +20,8 @@
   --color-warning: oklch(41.4% 0.112 45.904); /* amber-900: warning text */
   --color-warning-border: oklch(55.5% 0.163 48.998); /* amber-700 */
   --color-warning-surface: oklch(98.7% 0.022 95.277); /* amber-50 */
+  --color-page: oklch(98.4% 0.003 247.858); /* slate-50: the page behind the cards (U1.2) */
+  --color-surface: oklch(100% 0 0); /* white: cards and the header (U1.2) */
 }
 
 /* A visible focus indicator on everything reachable by keyboard (SPEC §7). */
@@ -40,6 +42,14 @@
 
 @utility button-secondary {
   @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded border border-border bg-white px-4 py-2 font-medium text-ink enabled:hover:bg-secondary-hover disabled:cursor-default disabled:opacity-60;
+}
+
+/*
+ * A card (U1.2): one section of a page on a white surface. The outline is
+ * decorative; the section's heading says what it is. Cards are not nested.
+ */
+@utility card {
+  @apply rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-6;
 }
 
 @utility button-secondary-sm {
