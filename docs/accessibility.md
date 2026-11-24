@@ -91,3 +91,24 @@ From U1.2 the page behind the content is `page` (slate-50, #f8fafc) and each sec
 - **Not-found page.** Its own `main` (for the skip link), an `h1` "Page not found" and a link to the home page.
 
 **Findings and fixes:** none. Test 18 (axe on `/login`, `/patient` and `/clinician`) is green.
+
+## Score tiles (U2.1)
+
+Each score from 0 to 10 is a tile that is the radio's label. The radio is still the real input: transparent, covering the whole tile, so the arrow keys, the radio's name ("0" to "10") and clicks and taps all work as before, and Playwright's `check()` in test 16 lands on it. Every pair below is already in the U1.1 table:
+
+| Pair | Ratio | Needs |
+|---|---|---|
+| Score number on an unselected tile: `ink` on white | 17.83:1 | 4.5:1 |
+| Tile outline: `border` on white | 4.76:1 | 3:1 (non-text) |
+| Selected tile, number and tick: white on `primary` | 8.82:1 | 4.5:1 |
+| Selected tile on hover: white on `primary-hover` | 10.37:1 | 4.5:1 |
+| Selected tile against the card: `primary` on white | 8.82:1 | 3:1 (non-text) |
+| Focus ring round a tile (2 px outside it, on the card): `focus` on white | 6.70:1 | 3:1 (non-text) |
+| End labels ("none", "worst imaginable"): `muted` on white | 10.36:1 | 4.5:1 |
+
+- **Selected is not colour alone:** the selected tile is filled and shows a tick. The tick is hidden from screen readers, which announce the radio as checked.
+- **Keyboard focus** shows as the 3 px focus ring round the tile when its radio has keyboard focus (`:focus-visible`); a mouse click selects without a ring. Checked with Playwright: Tab reaches each group, the arrow keys move and select within it, Tab goes on to the next group.
+- **End labels** show under 0 and 10, outside the radio labels, and are hidden from screen readers. The sentence "0 means none, 10 means worst imaginable." is still the group's description (`aria-describedby`), now visually hidden, so screen readers hear the end labels once and sighted users see them once.
+- **Size:** tiles are 44 px tall at every width. Measured widths: 57 px at 1280 px, 45 px at 640 px (11 in a row), 49 px at 390 px (two rows, 0 to 5 and 6 to 10; 46 px with the error border), 44 px at 360 px. No page scrolls sideways at 360 or 390 px.
+
+**Findings and fixes:** none. Test 18 (axe on `/patient` with the form showing) is green.
