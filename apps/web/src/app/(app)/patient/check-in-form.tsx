@@ -3,6 +3,7 @@
 import type { QuestionnaireItem } from "@stridecheck/shared";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, NetworkError } from "@/lib/api";
+import { dailyTarget } from "@/lib/exercise-target";
 import { type CheckInAnswers, type PlanItem, useSubmitCheckIn } from "@/lib/patient-api";
 
 // Today's check-in (SPEC §7). Each scale is a radio group 0 to 10 in a
@@ -225,19 +226,31 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
             <p className="mt-1">There are no exercises in your plan.</p>
           ) : (
             <div className="mt-3 flex flex-col gap-2">
-              {plan.map((exercise) => (
-                <label key={exercise.id} className="flex min-h-11 cursor-pointer items-center gap-3">
-                  <input
-                    type="checkbox"
-                    name="exercises"
-                    value={exercise.id}
-                    checked={exercises.includes(exercise.id)}
-                    onChange={(event) => toggleExercise(exercise.id, event.target.checked)}
-                    className="h-5 w-5"
-                  />
-                  {exercise.name}
-                </label>
-              ))}
+              {/* Each exercise's daily target sits outside its label, so the
+                  checkbox's name stays the exercise name; the checkbox points
+                  to it as its description (U2.2). */}
+              {plan.map((exercise) => {
+                const targetId = `exercise-${exercise.id}-target`;
+                return (
+                  <div key={exercise.id} className="flex flex-wrap items-center gap-x-3">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                      <input
+                        type="checkbox"
+                        name="exercises"
+                        value={exercise.id}
+                        checked={exercises.includes(exercise.id)}
+                        onChange={(event) => toggleExercise(exercise.id, event.target.checked)}
+                        aria-describedby={targetId}
+                        className="h-5 w-5"
+                      />
+                      {exercise.name}
+                    </label>
+                    <span id={targetId} className="text-sm text-muted">
+                      {dailyTarget(exercise.targetPerDay)}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </fieldset>

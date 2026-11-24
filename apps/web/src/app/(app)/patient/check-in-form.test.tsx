@@ -155,3 +155,24 @@ describe("Score tiles (test U2.1)", () => {
     }
   });
 });
+
+// Test U2.2: each exercise shows its daily target beside its checkbox,
+// outside its label, so the checkbox is still named by the exercise alone.
+describe("Exercise targets (test U2.2)", () => {
+  it("shows each exercise's daily target as the checkbox's description, and the checkbox keeps the exercise name", () => {
+    const plan = [...PLAN, { id: "ankle-pumps", name: "Ankle pumps", targetPerDay: 1 }];
+    renderWithQueryClient(<CheckInForm items={[...DAILY_REHAB_CHECKIN.items]} plan={plan} onSaved={() => {}} />);
+
+    for (const [name, target] of [
+      ["Heel slides", "3 times a day"],
+      ["Quad sets", "3 times a day"],
+      ["Straight leg raises", "2 times a day"],
+      ["Ankle pumps", "1 time a day"],
+    ] as const) {
+      const checkbox = screen.getByRole("checkbox", { name });
+      const description = document.getElementById(checkbox.getAttribute("aria-describedby") ?? "");
+      expect(description?.textContent).toBe(target);
+      expect(checkbox.closest("label")?.contains(description)).toBe(false);
+    }
+  });
+});
