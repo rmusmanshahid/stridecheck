@@ -105,7 +105,7 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
   const missingItems = scales.filter((item) => missing.includes(item.linkId));
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8">
+    <form onSubmit={onSubmit} noValidate className="card flex flex-col gap-8">
       {missingItems.length > 0 && (
         <div
           ref={summaryRef}
@@ -156,7 +156,8 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
                 {CHECK_IN_MESSAGES.missing(item)}
               </p>
             )}
-            <div className="mt-3 flex flex-wrap gap-2">
+            {/* gap-1.5 so all eleven fit on one row inside the card at the patient page's width (U1.2) */}
+            <div className="mt-3 flex flex-wrap gap-1.5">
               {range(item.min, item.max).map((value) => (
                 <label
                   key={value}

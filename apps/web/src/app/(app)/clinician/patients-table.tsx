@@ -90,7 +90,7 @@ export function PatientsTable() {
       {patients.data && patients.data.length === 0 && <p>You have no assigned patients.</p>}
 
       {patients.data && patients.data.length > 0 && (
-        <div role="region" aria-labelledby="patients-caption" tabIndex={0} className="overflow-x-auto">
+        <div role="region" aria-labelledby="patients-caption" tabIndex={0} className="card overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <caption id="patients-caption" className="mb-2 text-left font-semibold">
               Patients by concern: open alerts first, then the longest since a check-in

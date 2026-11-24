@@ -40,15 +40,19 @@ export function HistoryTable() {
         </div>
       )}
 
-      {responses.data && profile.data && responses.data.length === 0 && <p>You have no check-ins yet.</p>}
-
-      {responses.data && profile.data && responses.data.length > 0 && (
-        <ResponsesTable
-          responses={responses.data}
-          caption="Your check-ins, newest first"
-          captionId="history-caption"
-          exerciseName={exerciseName}
-        />
+      {responses.data && profile.data && (
+        <div className="card">
+          {responses.data.length === 0 ? (
+            <p>You have no check-ins yet.</p>
+          ) : (
+            <ResponsesTable
+              responses={responses.data}
+              caption="Your check-ins, newest first"
+              captionId="history-caption"
+              exerciseName={exerciseName}
+            />
+          )}
+        </div>
       )}
     </div>
   );

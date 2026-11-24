@@ -70,7 +70,7 @@ export function PatientRecord() {
 
           <AlertsPanel patientId={id} />
 
-          <section aria-labelledby="charts-title" className="flex flex-col gap-6">
+          <section aria-labelledby="charts-title" className="card flex flex-col gap-6">
             <h2 id="charts-title" className="text-xl font-bold">
               Scores over the last {CHART_DAYS} days
             </h2>
@@ -90,7 +90,7 @@ export function PatientRecord() {
               ))}
           </section>
 
-          <section aria-labelledby="checkins-title" className="flex flex-col gap-3">
+          <section aria-labelledby="checkins-title" className="card flex flex-col gap-3">
             <h2 id="checkins-title" className="text-xl font-bold">
               Check-ins
             </h2>

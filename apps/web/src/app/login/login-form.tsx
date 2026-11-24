@@ -74,7 +74,7 @@ export function LoginForm() {
 
   return (
     <>
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form onSubmit={onSubmit} className="card flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="email" className="font-medium">
             Email

@@ -70,7 +70,7 @@ export function AlertsPanel({ patientId }: { patientId: string }) {
   }
 
   return (
-    <section aria-labelledby="alerts-title" className="flex flex-col gap-3">
+    <section aria-labelledby="alerts-title" className="card flex flex-col gap-3">
       <h2 id="alerts-title" ref={headingRef} tabIndex={-1} className="text-xl font-bold">
         Open alerts
       </h2>

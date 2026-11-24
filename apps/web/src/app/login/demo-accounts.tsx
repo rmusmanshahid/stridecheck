@@ -28,7 +28,7 @@ function AccountRow({ label, email, onUse }: { label: string; email: string; onU
 
 export function DemoAccounts({ onUse }: Props) {
   return (
-    <section aria-labelledby="demo-accounts" className="rounded border border-line px-4 py-3">
+    <section aria-labelledby="demo-accounts" className="card">
       <h2 id="demo-accounts" className="font-semibold">
         Demo accounts
       </h2>
