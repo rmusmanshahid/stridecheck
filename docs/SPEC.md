@@ -8,7 +8,7 @@ StrideCheck is a demonstration of a digitally supported rehabilitation pathway. 
 
 It is a demo on synthetic data. It is not clinical software, has no real users, and must say so in the UI and the README.
 
-**Not in scope. Do not add any of these:** self-registration or password reset; a mobile app; messaging; video; AI or machine-learning risk models; licensed questionnaires; an admin UI; multi-tenancy; email beyond the single alert notification; scheduled jobs; per-pathway questionnaires, thresholds or plans; a care-team model; refresh tokens; clinician enrolment of patients.
+**Not in scope. Do not add any of these:** self-registration or password reset; a mobile app; messaging; video; AI or machine-learning risk models; licensed questionnaires; an admin UI; multi-tenancy; email beyond the single alert notification; scheduled jobs, except the nightly reseed of the live demo (§9); per-pathway questionnaires, thresholds or plans; a care-team model; refresh tokens; clinician enrolment of patients.
 
 The deferred items in §12 are documented in the README as next steps. They are not to be built.
 
@@ -25,7 +25,7 @@ The deferred items in §12 are documented in the README as next steps. They are 
 | Web | Next.js 16 (App Router), React 19, Tailwind 4, Recharts, TanStack Query |
 | Tests | Vitest 4 + Supertest (API); Vitest + React Testing Library + MSW (web); Playwright + `@axe-core/playwright` (end to end and accessibility) |
 | CI | GitHub Actions: lint, typecheck, tests against a Postgres service container, build; Playwright on pull requests to `main` and on `main` |
-| Hosting | Railway: Postgres, a private `api` service and a public `web` service, both built from Dockerfiles; deploys from `main` after CI passes. AWS SNS for the alert email only |
+| Hosting | Railway: Postgres, a private `api` service, a public `web` service and a `reseed` cron service, all built from Dockerfiles; deploys from `main` after CI passes. AWS SNS for the alert email only |
 | Local | Docker Compose for Postgres (databases `stridecheck` and `stridecheck_test`); root `.env` from `.env.example`; seed script |
 
 **Package responsibilities**
@@ -62,7 +62,7 @@ Notes
 - `pathway` is a display label only. It drives nothing.
 - `patientRef` is the human-readable identifier shown on every clinician screen and used in logs, audit `meta` and notifications instead of names.
 - Foreign keys use Prisma's defaults (`RESTRICT`; `SET NULL` for `acknowledgedByUserId`).
-- `AuditLog` is append-only: rows are inserted, never updated or deleted, and no endpoint reads it.
+- `AuditLog` is append-only: rows are inserted, never updated or deleted, and no endpoint reads it. The one exception is the seed, which wipes every table including this one; in production that happens every night (§9).
 
 **Questionnaire `daily-rehab-checkin`, version 1** (own design, illustrative; do not borrow wording from any published instrument)
 
@@ -219,11 +219,11 @@ Numbered so tasks can refer to them.
 
 ## 9. Deployment shape
 
-- Three Railway services: `postgres`; `api` from `apps/api/Dockerfile`, no public domain, port 3001; `web` from `apps/web/Dockerfile`, public HTTPS domain, port 3000.
+- Four Railway services: `postgres`; `api` from `apps/api/Dockerfile`, no public domain, port 3001; `web` from `apps/web/Dockerfile`, public HTTPS domain, port 3000; `reseed`, a cron service from `apps/api/Dockerfile` with no domain, start command `node prisma/seed.ts`.
 - Dockerfiles are multi-stage on `node:26-slim`, built from the workspace root so pnpm resolves `@stridecheck/shared`; the install must run the approved scripts so `prisma generate` produces the client (it is not in git). The `api` container runs `prisma migrate deploy` and then `node src/index.ts`. Next.js uses `output: "standalone"`.
-- Variables. `api`: `DATABASE_URL` (the Postgres private URL with `?sslmode=require&uselibpqcompat=true` appended), `JWT_SECRET`, `SNS_TOPIC_ARN`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `NODE_ENV=production`, `PORT=3001`, `TRUST_PROXY_HOPS=2`. `web`: `API_INTERNAL_URL`, `NODE_ENV=production`, `PORT=3000`.
-- Both services deploy from `main` only after the GitHub checks pass. There is no deploy job in GitHub Actions.
-- The production database is seeded once, by hand.
+- Variables. `api`: `DATABASE_URL` (the Postgres private URL with `?sslmode=require&uselibpqcompat=true` appended), `JWT_SECRET`, `SNS_TOPIC_ARN`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `NODE_ENV=production`, `PORT=3001`, `TRUST_PROXY_HOPS=2`. `web`: `API_INTERNAL_URL`, `NODE_ENV=production`, `PORT=3000`. `reseed`: `DATABASE_URL` (as for `api`), `NODE_ENV=production`, `SEED_FORCE=1`.
+- `api`, `web` and `reseed` deploy from `main` only after the GitHub checks pass. There is no deploy job in GitHub Actions.
+- The `reseed` service reseeds the production database every night at 04:00 UTC (`0 4 * * *`), so the demo's dates stay current. Each run wipes visitors' check-ins and the audit log. It can also be reseeded by hand with `SEED_FORCE=1`.
 
 ## 10. Documentation deliverables
 
