@@ -1,6 +1,6 @@
 import { addDays } from "./dates";
 
-// The text alternative to the scores chart (SPEC §7), e.g. "Pain: 4, down from
+// The text alternative to each score chart (SPEC §7), e.g. "Pain: 4, down from
 // 6 last week." It describes the numbers only: "up from", "down from" or
 // "same as", never "better" or "worse" (patients get no interpretation).
 
@@ -13,8 +13,6 @@ export const SCALES: { key: ScaleKey; name: string }[] = [
 ];
 
 type Scored = { checkInDate: string; answers: Record<ScaleKey, number> };
-
-export type ScoreSummary = { latestDate: string | null; lines: string[] };
 
 // The latest check-in, and the one exactly seven days before it if any.
 function latestAndWeekEarlier(responses: readonly Scored[]): { latest?: Scored; weekEarlier?: Scored } {
@@ -36,16 +34,9 @@ function describe(name: string, key: ScaleKey, latest: Scored, weekEarlier: Scor
   return `${name}: ${now}, same as last week.`;
 }
 
-// All three scales: compares the latest check-in with the one exactly seven
-// days before it.
-export function summariseScores(responses: readonly Scored[]): ScoreSummary {
-  const { latest, weekEarlier } = latestAndWeekEarlier(responses);
-  if (!latest) return { latestDate: null, lines: [] };
-  return { latestDate: latest.checkInDate, lines: SCALES.map(({ key, name }) => describe(name, key, latest, weekEarlier)) };
-}
-
-// One scale, in the same words, for a single-scale chart (the clinician's
-// patient record). Null when there are no check-ins.
+// One scale: compares the latest check-in with the one exactly seven days
+// before it, for a single-scale chart (the patient's 14-day charts and the
+// clinician's 30-day charts, U3.1). Null when there are no check-ins.
 export function summariseScale(
   responses: readonly Scored[],
   key: ScaleKey,

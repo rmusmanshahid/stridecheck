@@ -18,7 +18,7 @@ First run, 2026-11-22, locally on seeded data five days old, so every patient on
 
 **Needs review.** axe marks contrast it cannot decide as "incomplete". These items do not fail the test, so they were checked by hand against the colours in the code:
 
-- `/patient`, the 14-day chart. axe cannot determine the background of SVG text. The legend labels are pain `#1d4ed8` (6.70:1), fatigue `#b45309` (5.02:1) and mobility `#047857` (5.48:1), and the axis labels are `#334155` (10.35:1), all on white. All of them meet AA (4.5:1). The chart is hidden from screen readers and has a text summary.
+- `/patient`, the 14-day chart. axe cannot determine the background of SVG text. The legend labels are pain `#1d4ed8` (6.70:1), fatigue `#b45309` (5.02:1) and mobility `#047857` (5.48:1), and the axis labels are `#334155` (10.35:1), all on white. All of them meet AA (4.5:1). The chart is hidden from screen readers and has a text summary. (From U3.1 the patient's chart is three charts with no legend; see "Patient charts (U3.1)" below.)
 - `/clinician`, the trend arrows (↑ → ↓). axe does not judge symbols. The arrows take the page's text colour, `slate-900` (17.85:1 on white), and are hidden from screen readers. The word beside each one ("worsening", "no change", "improving") carries the meaning.
 
 **The test is real.** Breaking the email field's label on `/login` (a mismatched `htmlFor`) made it fail with `critical label: Form elements must have labels (#email)`.
@@ -112,3 +112,13 @@ Each score from 0 to 10 is a tile that is the radio's label. The radio is still 
 - **Size:** tiles are 44 px tall at every width. Measured widths: 57 px at 1280 px, 45 px at 640 px (11 in a row), 49 px at 390 px (two rows, 0 to 5 and 6 to 10; 46 px with the error border), 44 px at 360 px. No page scrolls sideways at 360 or 390 px.
 
 **Findings and fixes:** none. Test 18 (axe on `/patient` with the form showing) is green.
+
+## Patient charts (U3.1)
+
+From U3.1 the patient's 14-day chart on `/patient` is three small charts, one per scale, in the order Pain, Fatigue, Mobility: the same component and colours as the three 30-day charts on a patient record, set to 14 days.
+
+- **No legend.** Each chart draws one scale and its `h3` heading names it, so the legend (which Recharts 3 sorted alphabetically: Fatigue, Mobility, Pain) and the dash patterns that told the lines apart are gone. Lines no longer cross or hide one another.
+- **Text summaries.** Each chart has its own summary under it, in the same words as before ("Latest check-in Monday, 23 November 2026. Pain: 4, up from 3 last week."), in the same order as the charts. The graphics stay hidden from screen readers. Heading order: `h1` "Today's check-in", `h2` "Your scores over the last 14 days", an `h3` per chart, then `h2` "Your exercise plan".
+- **Contrast.** The lines are the scale colours, pain `#1d4ed8` (6.70:1), fatigue `#b45309` (5.02:1) and mobility `#047857` (5.48:1) on white, and the axis labels `#334155` (10.35:1), all as recorded in S6.1. axe on `/patient` (2026-11-24, after `pnpm seed`): no violations; 57 colour-contrast items to review, all the axis labels of the three charts, which axe cannot judge on SVG (23 before, for the one chart and its legend).
+
+**Findings and fixes:** none. Test 18 is green. The patient page is longer: the charts' card is about 930 px tall at 1280 px and 990 px at 390 px.

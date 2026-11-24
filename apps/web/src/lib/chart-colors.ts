@@ -3,8 +3,8 @@ import type { ScaleKey } from "./score-summary";
 // The chart colours (U1.1), in one place for the patient's chart and the
 // clinician's charts. Recharts takes colours as props, so they are values here
 // rather than Tailwind tokens. Their contrast on white is recorded in
-// docs/accessibility.md. Colour is never the only signal: the patient's chart
-// gives each line its own dash pattern too, and every chart has a text summary.
+// docs/accessibility.md. Colour is never the only signal: every chart draws
+// one scale, named by the chart's heading, and has a text summary (U3.1).
 
 export const SCALE_COLOR: Record<ScaleKey, string> = {
   pain: "#1d4ed8", // blue-700 (Tailwind 3)
