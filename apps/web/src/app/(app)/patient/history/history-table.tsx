@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingPlaceholder } from "@/components/loading-placeholder";
 import { ResponsesTable } from "@/components/responses-table";
 import { useMyProfile, useMyResponses } from "@/lib/patient-api";
 
@@ -16,7 +17,9 @@ export function HistoryTable() {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Your check-in history</h1>
 
-      {(responses.isPending || profile.isPending) && <p role="status">Loading your check-ins…</p>}
+      {(responses.isPending || profile.isPending) && (
+        <LoadingPlaceholder label="Loading your check-ins…" shape="table" />
+      )}
 
       {(responses.isError || profile.isError) && (
         <div role="alert" className="flex flex-col items-start gap-3">

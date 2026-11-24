@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { LoadingPlaceholder } from "@/components/loading-placeholder";
 import { homeFor, useMe } from "@/lib/session";
 
 // Entry point: one /auth/me call, then off to the right place.
@@ -28,7 +29,7 @@ export default function Home() {
           </button>
         </>
       ) : (
-        <p role="status">Loading…</p>
+        <LoadingPlaceholder label="Loading…" shape="page" />
       )}
     </main>
   );

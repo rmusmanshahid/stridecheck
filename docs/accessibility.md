@@ -81,3 +81,13 @@ From U1.2 the page behind the content is `page` (slate-50, #f8fafc) and each sec
 | Card outline on the page: `line` on `page` | 1.42:1 | none (decorative: each card's heading says what it is) |
 
 **Findings and fixes:** none. Every pair with a requirement passes. At 390 px no page scrolls sideways (`/login`, `/patient`, `/patient/history`, `/clinician`, a patient record), and wide tables still scroll inside their own container, now inside a card.
+
+## Loading placeholders, banner icon and login spacing (U1.4)
+
+- **Loading placeholders.** The "Loading…" lines became grey outlines (`line` at 60% opacity). The outlines are hidden from screen readers (`aria-hidden`), so they carry no contrast requirement; each one sits in a `role="status"` region whose visually hidden text is the old loading message, so screen readers hear the same words as before. The pulse is `motion-safe` only: with reduced motion requested the outlines stay still.
+- **Emergency banner icon.** A warning triangle in `warning` on `warning-surface` (8.73:1, the badge text pair above). It is decorative (`aria-hidden`, no `<title>`): the banner's words are unchanged and carry the message, and the icon adds no text to the page, which test 16 checks on `/patient`.
+- **Login error line.** The `alert` region stays in the page at all times, so errors are still announced. While it is empty it is visually hidden with `sr-only`, which keeps it in the accessibility tree but out of the layout, so the gap above Sign in is the form's usual 16 px instead of 56 px.
+- **Tab titles.** A patient record's tab title starts with its `patientRef` ("SC-0003 · Patient record · StrideCheck"), so screen reader users and anyone with several records open can tell the tabs apart. It never includes the patient's name.
+- **Not-found page.** Its own `main` (for the skip link), an `h1` "Page not found" and a link to the home page.
+
+**Findings and fixes:** none. Test 18 (axe on `/login`, `/patient` and `/clinician`) is green.

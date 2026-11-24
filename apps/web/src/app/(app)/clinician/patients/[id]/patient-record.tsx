@@ -3,6 +3,7 @@
 import { checkInDate } from "@stridecheck/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { LoadingPlaceholder } from "@/components/loading-placeholder";
 import { ResponsesTable } from "@/components/responses-table";
 import { ScaleChart } from "@/components/scale-chart";
 import { ApiError } from "@/lib/api";
@@ -37,7 +38,7 @@ export function PatientRecord() {
         </Link>
       </p>
 
-      {record.isPending && <p role="status">Loading the patient record…</p>}
+      {record.isPending && <LoadingPlaceholder label="Loading the patient record…" shape="page" />}
 
       {unavailable && (
         <div role="alert">
@@ -61,6 +62,13 @@ export function PatientRecord() {
 
       {record.data && (
         <>
+          {/* The tab title names the patient by patientRef only (U1.4). The
+              page's metadata title, "Patient record · StrideCheck", stays as
+              the fallback while the record loads: React 19 puts a <title>
+              rendered here in front of the first <title> in <head>, so this
+              one is the document's title while the record is shown, and is
+              removed when the record goes. */}
+          <title>{`${record.data.patientRef} · Patient record · StrideCheck`}</title>
           <div>
             <h1 className="text-2xl font-bold">
               {record.data.patientRef} · {record.data.name}
@@ -74,7 +82,7 @@ export function PatientRecord() {
             <h2 id="charts-title" className="text-xl font-bold">
               Scores over the last {CHART_DAYS} days
             </h2>
-            {responses.isPending && <p role="status">Loading check-ins…</p>}
+            {responses.isPending && <LoadingPlaceholder label="Loading check-ins…" shape="charts" />}
             {responses.isError && <p role="alert">The check-ins could not be loaded.</p>}
             {responses.data &&
               SCALES.map(({ key, name }) => (

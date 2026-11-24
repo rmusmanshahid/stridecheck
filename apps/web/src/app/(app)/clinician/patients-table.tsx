@@ -2,6 +2,8 @@
 
 import { checkInDate } from "@stridecheck/shared";
 import Link from "next/link";
+import { LoadingPlaceholder } from "@/components/loading-placeholder";
+import { WarningIcon } from "@/components/warning-icon";
 import { type PatientListRow, type Trend, useMyPatients } from "@/lib/clinician-api";
 import { mediumDate } from "@/lib/dates";
 
@@ -17,14 +19,6 @@ const TREND_TEXT: Record<Trend, { arrow: string; text: string }> = {
   flat: { arrow: "→", text: "no change" },
   down: { arrow: "↓", text: "improving" },
 };
-
-export function WarningIcon() {
-  return (
-    <svg role="img" aria-label="Warning" viewBox="0 0 20 20" className="h-5 w-5 shrink-0 fill-current">
-      <path d="M10 1.5 19 18H1L10 1.5Zm-1 6v5h2v-5H9Zm0 6.5v2h2v-2H9Z" />
-    </svg>
-  );
-}
 
 export function AlertCell({ openAlerts }: { openAlerts: number }) {
   if (openAlerts === 0) return <>None</>;
@@ -72,7 +66,7 @@ export function PatientsTable() {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Your patients</h1>
 
-      {patients.isPending && <p role="status">Loading your patients…</p>}
+      {patients.isPending && <LoadingPlaceholder label="Loading your patients…" shape="table" />}
 
       {patients.isError && (
         <div role="alert" className="flex flex-col items-start gap-3">
