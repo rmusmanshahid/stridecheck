@@ -78,7 +78,7 @@ export function AlertsPanel({ patientId }: { patientId: string }) {
         {announcement}
       </p>
       {failure && (
-        <p role="alert" className="font-medium text-red-800">
+        <p role="alert" className="font-medium text-danger">
           {failure}
         </p>
       )}
@@ -90,10 +90,10 @@ export function AlertsPanel({ patientId }: { patientId: string }) {
           {alerts.data.map((alert, index) => (
             <li
               key={alert.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded border-2 border-red-800 p-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded border-2 border-danger p-3"
             >
               <div>
-                <p className="inline-flex items-center gap-1 font-semibold text-red-800">
+                <p className="inline-flex items-center gap-1 font-semibold text-danger">
                   <WarningIcon />
                   {RULE_LABEL[alert.ruleCode]}
                 </p>
@@ -115,7 +115,7 @@ export function AlertsPanel({ patientId }: { patientId: string }) {
                 aria-label={`${pendingId === alert.id ? "Acknowledging" : "Acknowledge"} ${describeAlert(alert)}`}
                 disabled={pendingId === alert.id}
                 onClick={() => onAcknowledge(alert, index)}
-                className="min-h-11 rounded bg-slate-900 px-4 py-2 font-semibold text-white disabled:opacity-60"
+                className="button-primary"
               >
                 {pendingId === alert.id ? "Acknowledging…" : "Acknowledge"}
               </button>

@@ -65,7 +65,7 @@ export function PatientHome() {
               void profile.refetch();
               void responses.refetch();
             }}
-            className="min-h-11 rounded border border-slate-500 px-4 py-2"
+            className="button-secondary"
           >
             Try again
           </button>
@@ -86,7 +86,7 @@ export function PatientHome() {
           )}
 
           <p>
-            <Link href="/patient/history" className="font-medium text-blue-800 underline">
+            <Link href="/patient/history" className="font-medium text-primary underline">
               See all your check-ins
             </Link>
           </p>

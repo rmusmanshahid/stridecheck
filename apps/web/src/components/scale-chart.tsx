@@ -1,14 +1,13 @@
 "use client";
 
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AXIS_TEXT_COLOR, GRID_COLOR, SCALE_COLOR } from "@/lib/chart-colors";
 import { addDays, longDate, shortDate } from "@/lib/dates";
 import { type ScaleKey, summariseScale } from "@/lib/score-summary";
 
 // One scale over the last N days (SPEC §7, the clinician's patient record).
 // The chart is hidden from screen readers; the visible summary under it says
 // the same in words. Days without a check-in are gaps in the line.
-
-const STROKE: Record<ScaleKey, string> = { pain: "#1d4ed8", fatigue: "#b45309", mobility: "#047857" };
 
 type Scored = { checkInDate: string; answers: Record<ScaleKey, number> };
 
@@ -42,15 +41,20 @@ export function ScaleChart({ title, headingId, scale, responses, today, days }: 
       <div aria-hidden="true" className="h-48 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} accessibilityLayer={false} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
-            <CartesianGrid stroke="#cbd5e1" strokeDasharray="3 3" />
-            <XAxis dataKey="label" interval="preserveStartEnd" tick={{ fill: "#334155", fontSize: 12 }} />
-            <YAxis domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} width={32} tick={{ fill: "#334155", fontSize: 12 }} />
+            <CartesianGrid stroke={GRID_COLOR} strokeDasharray="3 3" />
+            <XAxis dataKey="label" interval="preserveStartEnd" tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }} />
+            <YAxis
+              domain={[0, 10]}
+              ticks={[0, 2, 4, 6, 8, 10]}
+              width={32}
+              tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }}
+            />
             <Tooltip />
             <Line
               type="linear"
               dataKey="value"
               name={title}
-              stroke={STROKE[scale]}
+              stroke={SCALE_COLOR[scale]}
               strokeWidth={2}
               dot={{ r: 3 }}
               connectNulls={false}

@@ -22,7 +22,7 @@ export default function Home() {
           <button
             type="button"
             onClick={() => me.refetch()}
-            className="mt-4 rounded border border-slate-500 px-4 py-2"
+            className="mt-4 button-secondary"
           >
             Try again
           </button>

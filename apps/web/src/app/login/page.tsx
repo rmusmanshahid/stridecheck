@@ -13,7 +13,7 @@ export default function LoginPage() {
       <EmergencyBanner />
       <div>
         <h1 className="text-2xl font-bold">Sign in to StrideCheck</h1>
-        <p className="mt-2 text-slate-700">
+        <p className="mt-2 text-muted">
           A demo of a rehabilitation check-in pathway: patients send a short daily check-in, and clinicians see their
           patients sorted by concern, with alerts.
         </p>

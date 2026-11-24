@@ -49,7 +49,7 @@ export function SignedInShell({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => me.refetch()}
-          className="mt-4 rounded border border-slate-500 px-4 py-2"
+          className="mt-4 button-secondary"
         >
           Try again
         </button>
@@ -67,7 +67,7 @@ export function SignedInShell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="border-b border-slate-300">
+      <header className="border-b border-line">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-4 py-3">
           <p className="font-bold">StrideCheck</p>
           <div className="flex items-center gap-4">
@@ -75,14 +75,14 @@ export function SignedInShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={logout}
-              className="rounded border border-slate-500 px-3 py-1"
+              className="button-secondary-sm"
             >
               Log out
             </button>
           </div>
         </div>
         {logoutFailed && (
-          <p role="alert" className="mx-auto max-w-3xl px-4 pb-3 text-red-800">
+          <p role="alert" className="mx-auto max-w-3xl px-4 pb-3 text-danger">
             Could not log out. Try again.
           </p>
         )}

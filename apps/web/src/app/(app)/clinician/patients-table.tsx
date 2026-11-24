@@ -29,7 +29,7 @@ export function WarningIcon() {
 export function AlertCell({ openAlerts }: { openAlerts: number }) {
   if (openAlerts === 0) return <>None</>;
   return (
-    <span className="inline-flex items-center gap-1 font-semibold text-red-800">
+    <span className="inline-flex items-center gap-1 font-semibold text-danger">
       <WarningIcon />
       Alert ({openAlerts})
     </span>
@@ -57,7 +57,7 @@ export function LastCheckInCell({ row }: { row: PatientListRow }) {
     <div className="flex flex-col items-start gap-1">
       {row.lastCheckInAt && <span className="whitespace-nowrap">{mediumDate(checkInDate(new Date(row.lastCheckInAt)))}</span>}
       {badge && (
-        <span className="rounded border border-amber-800 bg-amber-50 px-2 py-0.5 text-sm font-medium whitespace-nowrap text-amber-900">
+        <span className="rounded border border-warning-border bg-warning-surface px-2 py-0.5 text-sm font-medium whitespace-nowrap text-warning">
           {badge}
         </span>
       )}
@@ -80,7 +80,7 @@ export function PatientsTable() {
           <button
             type="button"
             onClick={() => void patients.refetch()}
-            className="min-h-11 rounded border border-slate-500 px-4 py-2"
+            className="button-secondary"
           >
             Try again
           </button>
@@ -96,7 +96,7 @@ export function PatientsTable() {
               Patients by concern: open alerts first, then the longest since a check-in
             </caption>
             <thead>
-              <tr className="border-b-2 border-slate-400">
+              <tr className="border-b-2 border-line">
                 <th scope="col" className="py-2 pr-4">Patient</th>
                 <th scope="col" className="py-2 pr-4">Name</th>
                 <th scope="col" className="py-2 pr-4">Pathway</th>
@@ -108,12 +108,12 @@ export function PatientsTable() {
             </thead>
             <tbody>
               {patients.data.map((row) => (
-                <tr key={row.id} className="border-b border-slate-300 align-top">
+                <tr key={row.id} className="border-b border-line align-top">
                   <th scope="row" className="py-2 pr-4 font-normal whitespace-nowrap">
                     <Link
                       href={`/clinician/patients/${row.id}`}
                       prefetch={false}
-                      className="font-medium text-blue-800 underline"
+                      className="font-medium text-primary underline"
                     >
                       {row.patientRef}
                     </Link>

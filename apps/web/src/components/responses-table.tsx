@@ -30,7 +30,7 @@ export function ResponsesTable({ responses, caption, captionId, exerciseName, fh
           {caption}
         </caption>
         <thead>
-          <tr className="border-b-2 border-slate-400">
+          <tr className="border-b-2 border-line">
             <th scope="col" className="py-2 pr-4">Date</th>
             <th scope="col" className="py-2 pr-4">Pain</th>
             <th scope="col" className="py-2 pr-4">Fatigue</th>
@@ -42,7 +42,7 @@ export function ResponsesTable({ responses, caption, captionId, exerciseName, fh
         </thead>
         <tbody>
           {responses.map((response) => (
-            <tr key={response.id} className="border-b border-slate-300">
+            <tr key={response.id} className="border-b border-line">
               <th scope="row" className="py-2 pr-4 font-normal whitespace-nowrap">
                 {longDate(response.checkInDate)}
               </th>
@@ -67,7 +67,7 @@ export function ResponsesTable({ responses, caption, captionId, exerciseName, fh
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`View as FHIR, check-in of ${longDate(response.checkInDate)}, opens in a new tab`}
-                    className="font-medium text-blue-800 underline"
+                    className="font-medium text-primary underline"
                   >
                     View as FHIR <span aria-hidden="true">↗</span>
                   </a>
