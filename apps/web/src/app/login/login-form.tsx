@@ -1,10 +1,12 @@
 "use client";
 
+import { DEMO_PASSWORD } from "@stridecheck/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, apiFetch, NetworkError } from "@/lib/api";
 import { homeFor, ME_KEY, useMe, type Me } from "@/lib/session";
+import { DemoAccounts } from "./demo-accounts";
 
 export const LOGIN_MESSAGES = {
   credentials: "Invalid email or password.",
@@ -30,6 +32,16 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+
+  // A demo account's "Use" button: fill in the form and move focus to Sign in,
+  // so Enter signs in. It does not sign in by itself.
+  function fillDemoAccount(demoEmail: string) {
+    setEmail(demoEmail);
+    setPassword(DEMO_PASSWORD);
+    setError(null);
+    submitRef.current?.focus();
+  }
 
   // Already signed in: go to your own page instead of the form.
   const signedInAs = me.data?.role;
@@ -61,47 +73,51 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="font-medium">
-          Email
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          className="rounded border border-slate-500 px-3 py-2"
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="password" className="font-medium">
-          Password
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          className="rounded border border-slate-500 px-3 py-2"
-        />
-      </div>
-      <p role="alert" className="min-h-6 text-red-800">
-        {error}
-      </p>
-      <button
-        type="submit"
-        disabled={submitting}
-        className="rounded bg-blue-800 px-4 py-2 font-medium text-white disabled:opacity-60"
-      >
-        {submitting ? "Signing in…" : "Sign in"}
-      </button>
-    </form>
+    <>
+      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="email" className="font-medium">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className="rounded border border-slate-500 px-3 py-2"
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="password" className="font-medium">
+            Password
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className="rounded border border-slate-500 px-3 py-2"
+          />
+        </div>
+        <p role="alert" className="min-h-6 text-red-800">
+          {error}
+        </p>
+        <button
+          ref={submitRef}
+          type="submit"
+          disabled={submitting}
+          className="rounded bg-blue-800 px-4 py-2 font-medium text-white disabled:opacity-60"
+        >
+          {submitting ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+      <DemoAccounts onUse={fillDemoAccount} />
+    </>
   );
 }

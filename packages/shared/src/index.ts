@@ -11,6 +11,8 @@ export { totalScore } from "./scoring.ts";
 export { evaluateSevereItem, evaluateWorsening } from "./rules.ts";
 export type { SevereItemParams, WorseningParams } from "./rules.ts";
 export { checkInDate } from "./check-in-date.ts";
+export { DEMO_CLINICIANS, DEMO_PASSWORD } from "./demo-accounts.ts";
+export type { DemoClinician, DemoPatient } from "./demo-accounts.ts";
 export { toFhirQuestionnaire, toFhirQuestionnaireResponse } from "./fhir.ts";
 export type {
   FhirAnswer,

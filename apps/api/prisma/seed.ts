@@ -1,21 +1,24 @@
 import bcrypt from "bcryptjs";
 import {
   DAILY_REHAB_CHECKIN,
+  DEMO_CLINICIANS,
+  DEMO_PASSWORD,
   checkInDate,
   evaluateSevereItem,
   evaluateWorsening,
   totalScore,
 } from "@stridecheck/shared";
-import type { SevereItemParams, WorseningParams } from "@stridecheck/shared";
+import type { DemoPatient, SevereItemParams, WorseningParams } from "@stridecheck/shared";
 import { prisma } from "../src/lib/db.ts";
 
-// Demo data: one clinician, five patients (SC-0001 to SC-0005), 30 days of
-// check-ins each (150 in all), and the two open alerts that today's check-ins
-// from SC-0003 and SC-0005 raise. Synthetic people only. Dates are relative to
-// the day the seed runs, so "today" is always the run day.
+// Demo data: the accounts in the shared DEMO_CLINICIANS list (three clinicians
+// with five patients each, SC-0001 to SC-0015, all with the shared demo
+// password), 30 days of check-ins per patient (450 in all), and the six open
+// alerts that today's check-ins raise: two per clinician. Every clinician's five
+// patients follow the same five scenarios (SCENARIOS below), so each clinician
+// account is a complete demo on its own. Synthetic people only. Dates are
+// relative to the day the seed runs, so "today" is always the run day.
 
-// Demo credentials, shown on the login page. Synthetic accounts only.
-const DEMO_PASSWORD = "stridecheck-demo";
 const BCRYPT_COST = 12;
 
 const DAYS = 30;
@@ -29,10 +32,8 @@ type RuleCode = "SEVERE_ITEM" | "WORSENING";
 type Scores = { pain: number; fatigue: number; mobility: number };
 type PlanItem = { id: string; name: string; targetPerDay: number };
 
-type SeedPatient = {
-  patientRef: string;
-  displayName: string;
-  email: string;
+// What happens to one patient: everything but who they are.
+type Scenario = {
   pathway: string;
   plan: PlanItem[];
   // Typical scores at the start of the 30 days.
@@ -47,12 +48,15 @@ type SeedPatient = {
   expectedAlert?: RuleCode;
 };
 
-const PATIENTS: SeedPatient[] = [
+type SeedPatient = DemoPatient & Scenario & { clinicianEmail: string };
+
+// The five scenarios, in the order of each clinician's patients in
+// DEMO_CLINICIANS. Dr Test Khan's patients (SC-0001 to SC-0005) are the ones
+// the comments name.
+const SCENARIOS: Scenario[] = [
   {
-    // Today is left free: the browser tests and the S2.8 production check submit as this patient.
-    patientRef: "SC-0001",
-    displayName: "Test Patient One",
-    email: "patient.one@example.test",
+    // Today is left free, so a visitor can check in: the browser tests and the
+    // S2.8 production check submit as SC-0001.
     pathway: "Post-surgical knee rehab",
     plan: [
       { id: "heel-slides", name: "Heel slides", targetPerDay: 3 },
@@ -64,9 +68,6 @@ const PATIENTS: SeedPatient[] = [
     endsToday: false,
   },
   {
-    patientRef: "SC-0002",
-    displayName: "Test Patient Two",
-    email: "patient.two@example.test",
     pathway: "Hip replacement recovery",
     plan: [
       { id: "ankle-pumps", name: "Ankle pumps", targetPerDay: 3 },
@@ -78,9 +79,6 @@ const PATIENTS: SeedPatient[] = [
   },
   {
     // Today: pain 8 trips SEVERE_ITEM; the total (14) stays under WORSENING's line (11 + 5).
-    patientRef: "SC-0003",
-    displayName: "Test Patient Three",
-    email: "patient.three@example.test",
     pathway: "Shoulder rehab after rotator cuff repair",
     plan: [
       { id: "pendulum-swings", name: "Pendulum swings", targetPerDay: 3 },
@@ -93,9 +91,6 @@ const PATIENTS: SeedPatient[] = [
     expectedAlert: "SEVERE_ITEM",
   },
   {
-    patientRef: "SC-0004",
-    displayName: "Test Patient Four",
-    email: "patient.four@example.test",
     pathway: "Lower back pain programme",
     plan: [
       { id: "pelvic-tilts", name: "Pelvic tilts", targetPerDay: 2 },
@@ -109,9 +104,6 @@ const PATIENTS: SeedPatient[] = [
   {
     // Today: total 17 is at least 5 above the recent average (9), so WORSENING
     // fires, while no scale reaches 8, so SEVERE_ITEM does not.
-    patientRef: "SC-0005",
-    displayName: "Test Patient Five",
-    email: "patient.five@example.test",
     pathway: "Ankle sprain rehab",
     plan: [
       { id: "ankle-circles", name: "Ankle circles", targetPerDay: 3 },
@@ -124,6 +116,21 @@ const PATIENTS: SeedPatient[] = [
     expectedAlert: "WORSENING",
   },
 ];
+
+// Every demo patient with their scenario and their clinician. Throws if the
+// shared list no longer gives each clinician one patient per scenario.
+function seedPatients(): SeedPatient[] {
+  return DEMO_CLINICIANS.flatMap((clinician) => {
+    if (clinician.patients.length !== SCENARIOS.length) {
+      throw new Error(`Seed data check failed: each clinician needs ${SCENARIOS.length} patients`);
+    }
+    return clinician.patients.map((patient, index) => ({
+      ...patient,
+      ...SCENARIOS[index]!,
+      clinicianEmail: clinician.email,
+    }));
+  });
+}
 
 type PlannedResponse = {
   checkInDate: string;
@@ -218,7 +225,8 @@ async function seed(): Promise<void> {
 
   const now = new Date();
   const today = checkInDate(now);
-  const planned = PATIENTS.map((patient) => ({ patient, responses: planResponses(patient, today, now) }));
+  const patients = seedPatients();
+  const planned = patients.map((patient) => ({ patient, responses: planResponses(patient, today, now) }));
   for (const { patient, responses } of planned) {
     checkRules(patient, responses, today);
   }
@@ -235,14 +243,14 @@ async function seed(): Promise<void> {
     CASCADE
   `;
 
-  const clinician = await prisma.user.create({
-    data: {
-      email: "dr.khan@example.test",
-      passwordHash,
-      role: "CLINICIAN",
-      displayName: "Dr Test Khan",
-    },
-  });
+  // Clinician user ids by email.
+  const clinicianIds = new Map<string, string>();
+  for (const clinician of DEMO_CLINICIANS) {
+    const user = await prisma.user.create({
+      data: { email: clinician.email, passwordHash, role: "CLINICIAN", displayName: clinician.displayName },
+    });
+    clinicianIds.set(clinician.email, user.id);
+  }
 
   const questionnaire = await prisma.questionnaire.create({
     data: {
@@ -273,7 +281,7 @@ async function seed(): Promise<void> {
     const profile = await prisma.patientProfile.create({
       data: {
         userId: user.id,
-        clinicianUserId: clinician.id,
+        clinicianUserId: clinicianIds.get(patient.clinicianEmail)!,
         pathway: patient.pathway,
         patientRef: patient.patientRef,
         startedAt,
@@ -316,9 +324,11 @@ async function seed(): Promise<void> {
   const alerts = planned
     .filter(({ patient }) => patient.expectedAlert)
     .map(({ patient }) => `${patient.patientRef} ${patient.expectedAlert}`);
+  const refs = patients.map((patient) => patient.patientRef);
   console.log(
-    `Seed complete: 1 clinician, ${PATIENTS.length} patients (SC-0001 to SC-0005), ` +
-      `${responseCount} responses, ${alerts.length} open alerts (${alerts.join(", ")}).`,
+    `Seed complete: ${DEMO_CLINICIANS.length} clinicians, ${patients.length} patients ` +
+      `(${refs[0]} to ${refs.at(-1)}), ${responseCount} responses, ` +
+      `${alerts.length} open alerts (${alerts.join(", ")}).`,
   );
 }
 

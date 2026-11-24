@@ -1,7 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import bcrypt from "bcryptjs";
 import {
   DAILY_REHAB_CHECKIN,
+  DEMO_CLINICIANS,
+  DEMO_PASSWORD,
   checkInDate,
   evaluateSevereItem,
   evaluateWorsening,
@@ -15,7 +18,9 @@ import { testDatabaseUrl } from "./test-database.ts";
 
 // The seed is what the demo, the browser tests (S2.7, S3.5) and the live site
 // start from, so its shape is checked here: run it twice against the test
-// database, the way `pnpm seed` runs it, then read back what it wrote.
+// database, the way `pnpm seed` runs it, then read back what it wrote. The
+// counts, references and alerts are written out here; the accounts are checked
+// against the shared DEMO_CLINICIANS list the login page also shows (U0.1).
 
 const apiDir = fileURLToPath(new URL("..", import.meta.url));
 const today = checkInDate(new Date());
@@ -31,6 +36,10 @@ function runSeed(): string {
 const dateOnly = (date: Date) => date.toISOString().slice(0, 10);
 const answersOf = (json: unknown) => json as ResponseAnswers;
 
+const ALL_REFS = Array.from({ length: 15 }, (_, index) => `SC-${String(index + 1).padStart(4, "0")}`);
+// Each clinician's first patient: today is left free for them.
+const FREE_TODAY = ["SC-0001", "SC-0006", "SC-0011"];
+
 describe("seed", () => {
   let outputs: string[] = [];
 
@@ -38,33 +47,58 @@ describe("seed", () => {
     await resetDatabase();
     // Twice: the second run must wipe and reinsert without hitting a unique constraint.
     outputs = [runSeed(), runSeed()];
-  }, 60_000);
+  }, 120_000);
 
   it("runs twice cleanly and prints counts, never names or emails", () => {
     expect(outputs).toHaveLength(2);
+    const people = DEMO_CLINICIANS.flatMap((clinician) => [clinician, ...clinician.patients]);
     for (const output of outputs) {
-      expect(output).toContain("150 responses, 2 open alerts");
-      expect(output).not.toMatch(/Test Patient|Khan|@example\.test/);
+      expect(output).toContain("3 clinicians, 15 patients (SC-0001 to SC-0015), 450 responses, 6 open alerts");
+      expect(output).not.toMatch(/Test Patient|Dr Test|@example\.test/);
+      for (const person of people) {
+        expect(output).not.toContain(person.displayName);
+        expect(output).not.toContain(person.email);
+      }
     }
   });
 
-  it("creates one clinician and five patients, all assigned to that clinician, each with a three-exercise plan", async () => {
-    const clinicians = await prisma.user.findMany({ where: { role: "CLINICIAN" } });
-    expect(clinicians).toHaveLength(1);
+  it("creates exactly the demo accounts in the shared list, all with the demo password", async () => {
+    const users = await prisma.user.findMany();
+    const asStored = users
+      .map(({ email, role, displayName }) => ({ email, role, displayName }))
+      .sort((a, b) => a.email.localeCompare(b.email));
+    const expected = DEMO_CLINICIANS.flatMap((clinician) => [
+      { email: clinician.email, role: "CLINICIAN", displayName: clinician.displayName },
+      ...clinician.patients.map((patient) => ({ email: patient.email, role: "PATIENT", displayName: patient.displayName })),
+    ]).sort((a, b) => a.email.localeCompare(b.email));
+    expect(asStored).toEqual(expected);
+    expect(users).toHaveLength(18);
 
+    // One hash for every account, so one compare checks them all.
+    expect(new Set(users.map((user) => user.passwordHash)).size).toBe(1);
+    expect(await bcrypt.compare(DEMO_PASSWORD, users[0]!.passwordHash)).toBe(true);
+  });
+
+  it("assigns each clinician their five patients from the shared list, each with a three-exercise plan", async () => {
     const profiles = await prisma.patientProfile.findMany({
       orderBy: { patientRef: "asc" },
-      include: { exercisePlan: true },
+      include: { exercisePlan: true, user: true, clinician: true },
     });
-    expect(profiles.map((profile) => profile.patientRef)).toEqual([
-      "SC-0001",
-      "SC-0002",
-      "SC-0003",
-      "SC-0004",
-      "SC-0005",
-    ]);
+    expect(profiles.map((profile) => profile.patientRef)).toEqual(ALL_REFS);
+
+    for (const clinician of DEMO_CLINICIANS) {
+      const theirs = profiles.filter((profile) => profile.clinician.email === clinician.email);
+      expect(theirs.map((profile) => [profile.patientRef, profile.user.email])).toEqual(
+        clinician.patients.map((patient) => [patient.patientRef, patient.email]),
+      );
+    }
+    // The browser tests (16 to 18) sign in as Dr Test Khan and expect SC-0001 to SC-0005.
+    expect(
+      profiles.filter((profile) => profile.clinician.email === "dr.khan@example.test").map((profile) => profile.patientRef),
+    ).toEqual(["SC-0001", "SC-0002", "SC-0003", "SC-0004", "SC-0005"]);
+
     for (const profile of profiles) {
-      expect(profile.clinicianUserId).toBe(clinicians[0]?.id);
+      expect(profile.clinician.role).toBe("CLINICIAN");
       expect(profile.exercisePlan?.items).toHaveLength(3);
     }
   });
@@ -88,7 +122,7 @@ describe("seed", () => {
 
   it("stores 30 responses per patient, each with the shared total and its London date", async () => {
     const responses = await prisma.response.findMany({ include: { patientProfile: true } });
-    expect(responses).toHaveLength(150);
+    expect(responses).toHaveLength(450);
 
     const perPatient = new Map<string, number>();
     for (const response of responses) {
@@ -97,23 +131,21 @@ describe("seed", () => {
       expect(response.totalScore).toBe(totalScore(answersOf(response.answers)));
       expect(dateOnly(response.checkInDate)).toBe(checkInDate(response.submittedAt));
     }
-    expect([...perPatient.values()]).toEqual([30, 30, 30, 30, 30]);
+    expect([...perPatient.keys()].sort()).toEqual(ALL_REFS);
+    expect([...perPatient.values()]).toEqual(Array.from({ length: 15 }, () => 30));
   });
 
-  it("leaves today free for SC-0001 and gives the other four patients a check-in today", async () => {
+  it("leaves today free for each clinician's first patient and gives the other twelve a check-in today", async () => {
     const todays = await prisma.response.findMany({
       where: { checkInDate: new Date(`${today}T00:00:00Z`) },
       include: { patientProfile: true },
     });
-    expect(todays.map((response) => response.patientProfile.patientRef).sort()).toEqual([
-      "SC-0002",
-      "SC-0003",
-      "SC-0004",
-      "SC-0005",
-    ]);
+    expect(todays.map((response) => response.patientProfile.patientRef).sort()).toEqual(
+      ALL_REFS.filter((ref) => !FREE_TODAY.includes(ref)),
+    );
   });
 
-  it("opens exactly two alerts, for today's check-ins from SC-0003 (SEVERE_ITEM) and SC-0005 (WORSENING)", async () => {
+  it("opens exactly six alerts, two per clinician, for today's check-ins from the severe and worsening patients", async () => {
     const alerts = await prisma.alert.findMany({ include: { patientProfile: true, rule: true, response: true } });
     const summary = alerts
       .map((alert) => ({
@@ -124,9 +156,20 @@ describe("seed", () => {
         sameResponseOwner: alert.response.patientProfileId === alert.patientProfileId,
       }))
       .sort((a, b) => a.patientRef.localeCompare(b.patientRef));
+    const open = (patientRef: string, rule: string) => ({
+      patientRef,
+      rule,
+      status: "OPEN",
+      checkInDate: today,
+      sameResponseOwner: true,
+    });
     expect(summary).toEqual([
-      { patientRef: "SC-0003", rule: "SEVERE_ITEM", status: "OPEN", checkInDate: today, sameResponseOwner: true },
-      { patientRef: "SC-0005", rule: "WORSENING", status: "OPEN", checkInDate: today, sameResponseOwner: true },
+      open("SC-0003", "SEVERE_ITEM"),
+      open("SC-0005", "WORSENING"),
+      open("SC-0008", "SEVERE_ITEM"),
+      open("SC-0010", "WORSENING"),
+      open("SC-0013", "SEVERE_ITEM"),
+      open("SC-0015", "WORSENING"),
     ]);
   });
 
@@ -155,6 +198,13 @@ describe("seed", () => {
         }
       });
     }
-    expect(fired).toEqual([`SC-0003 ${today} SEVERE_ITEM`, `SC-0005 ${today} WORSENING`]);
+    expect(fired).toEqual([
+      `SC-0003 ${today} SEVERE_ITEM`,
+      `SC-0005 ${today} WORSENING`,
+      `SC-0008 ${today} SEVERE_ITEM`,
+      `SC-0010 ${today} WORSENING`,
+      `SC-0013 ${today} SEVERE_ITEM`,
+      `SC-0015 ${today} WORSENING`,
+    ]);
   });
 });
