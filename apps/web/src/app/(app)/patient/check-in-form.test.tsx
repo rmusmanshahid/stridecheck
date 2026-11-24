@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setupMswServer } from "@/test/msw";
 import { renderWithQueryClient } from "@/test/render";
+import { CheckInForm } from "./check-in-form";
 import { PatientHome, SAVED_MESSAGE } from "./patient-home";
 
 // SPEC §8 test 13: the check-in form, rendered in the patient's page (the
@@ -127,5 +128,30 @@ describe("Check-in form (SPEC §8 test 13)", () => {
     await waitFor(() => expect(document.activeElement).toBe(message));
     await screen.findByRole("heading", { name: "You have checked in today" });
     expect(screen.queryByRole("button", { name: "Submit check-in" })).toBeNull();
+  });
+});
+
+// Test U2.1: each scale's end labels show under its 0 and 10 tiles, outside
+// the radios' labels, so the radios are still named by the bare number.
+describe("Score tiles (test U2.1)", () => {
+  it("shows the end labels under 0 and 10, and the radios keep their bare numbers as names", () => {
+    renderWithQueryClient(<CheckInForm items={[...DAILY_REHAB_CHECKIN.items]} plan={PLAN} onSaved={() => {}} />);
+
+    // A tile's cell: the tile (the radio's label) and, under it, any end label.
+    const cell = (radio: HTMLElement) => radio.closest("label")!.parentElement!;
+
+    for (const [question, min, max] of [
+      [PAIN, "none", "worst imaginable"],
+      [FATIGUE, "not tired", "exhausted"],
+      [MOBILITY, "no difficulty", "could not move"],
+    ] as const) {
+      const zero = within(group(question)).getByRole("radio", { name: "0" });
+      const ten = within(group(question)).getByRole("radio", { name: "10" });
+      expect(cell(zero).lastElementChild?.textContent).toBe(min);
+      expect(cell(ten).lastElementChild?.textContent).toBe(max);
+      // No other tile has an end label.
+      const five = within(group(question)).getByRole("radio", { name: "5" });
+      expect(cell(five).children).toHaveLength(1);
+    }
   });
 });

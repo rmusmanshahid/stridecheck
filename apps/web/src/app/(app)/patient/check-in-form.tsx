@@ -147,7 +147,9 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
             className={isMissing ? "border-l-4 border-danger pl-4" : ""}
           >
             <legend className="text-lg font-semibold">{item.text}</legend>
-            <p id={hintId} className="mt-1 text-muted">
+            {/* The group's description for screen readers. Sighted users see
+                the same words as the end labels under 0 and 10 (U2.1). */}
+            <p id={hintId} className="sr-only">
               {item.min} means {labels?.min ?? "lowest"}, {item.max} means {labels?.max ?? "highest"}.
             </p>
             {isMissing && (
@@ -156,25 +158,61 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
                 {CHECK_IN_MESSAGES.missing(item)}
               </p>
             )}
-            {/* gap-1.5 so all eleven fit on one row inside the card at the patient page's width (U1.2) */}
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {range(item.min, item.max).map((value) => (
-                <label
-                  key={value}
-                  className="flex min-h-11 min-w-14 cursor-pointer items-center justify-center gap-2 rounded border border-border px-2 has-checked:bg-ink has-checked:text-white"
-                >
-                  <input
-                    type="radio"
-                    id={`${item.linkId}-${value}`}
-                    name={item.linkId}
-                    value={value}
-                    checked={values[item.linkId] === value}
-                    onChange={() => choose(item.linkId, value)}
-                    className="h-5 w-5"
-                  />
-                  {value}
-                </label>
-              ))}
+            {/* Score tiles (U2.1): 6 columns on phones (0 to 5, then 6 to 10),
+                11 from 640 px. Each tile is the radio's label; the radio is
+                transparent and covers the whole tile, so it stays the real
+                input (arrow keys, name, clicks and taps land on it) while the
+                tile shows its focus and selected state. Selected is a fill and
+                a tick, not colour alone. No colour scale: patients get no
+                interpretation of their scores (SPEC §7). */}
+            <div className="mt-3 grid grid-cols-6 gap-1.5 sm:grid-cols-11">
+              {range(item.min, item.max).map((value) => {
+                const endLabel =
+                  value === item.min ? labels?.min : value === item.max ? labels?.max : undefined;
+                return (
+                  <div key={value} className="flex flex-col gap-1">
+                    <label className="group relative flex min-h-11 cursor-pointer items-center justify-center rounded border border-border bg-surface font-medium hover:bg-secondary-hover has-checked:border-primary has-checked:bg-primary has-checked:text-white has-checked:hover:bg-primary-hover has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+                      <input
+                        type="radio"
+                        id={`${item.linkId}-${value}`}
+                        name={item.linkId}
+                        value={value}
+                        checked={values[item.linkId] === value}
+                        onChange={() => choose(item.linkId, value)}
+                        className="absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none opacity-0"
+                      />
+                      {value}
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                        className="absolute top-0.5 right-0.5 hidden h-3.5 w-3.5 group-has-checked:block"
+                      >
+                        <path
+                          d="M3 8.5 6.5 12 13 4.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </label>
+                    {/* Outside the label, so the radio's name stays the bare
+                        number. Only 0 and 10 have one and the cells beside
+                        them are empty below, so the words may run under the
+                        neighbouring tiles instead of wrapping. Hidden from
+                        screen readers, which hear the hint instead. */}
+                    {endLabel && (
+                      <span
+                        aria-hidden="true"
+                        className={`text-sm whitespace-nowrap text-muted ${value === item.min ? "self-start" : "self-end"}`}
+                      >
+                        {endLabel}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </fieldset>
         );
