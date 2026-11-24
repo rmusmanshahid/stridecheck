@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { ResponsesTable } from "@/components/responses-table";
 import { useMyProfile, useMyResponses } from "@/lib/patient-api";
 
@@ -16,11 +15,6 @@ export function HistoryTable() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Your check-in history</h1>
-      <p>
-        <Link href="/patient" className="font-medium text-primary underline">
-          Back to today&apos;s check-in
-        </Link>
-      </p>
 
       {(responses.isPending || profile.isPending) && <p role="status">Loading your check-ins…</p>}
 

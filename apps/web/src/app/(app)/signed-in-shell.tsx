@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { apiFetch } from "@/lib/api";
@@ -9,6 +10,19 @@ import { homeFor, useMe, type Role } from "@/lib/session";
 function roleFor(pathname: string): Role {
   return pathname.startsWith("/clinician") ? "CLINICIAN" : "PATIENT";
 }
+
+// The main navigation (U1.3): each role sees only its own pages. A link is
+// marked as the current page only on an exact match, so on a patient record
+// nothing is marked; that page has its own "Back to your patients" link.
+const NAV_LINKS: Record<Role, { href: string; label: string }[]> = {
+  PATIENT: [
+    { href: "/patient", label: "Today" },
+    { href: "/patient/history", label: "History" },
+  ],
+  CLINICIAN: [{ href: "/clinician", label: "Patients" }],
+};
+
+const ROLE_NAME: Record<Role, string> = { PATIENT: "patient", CLINICIAN: "clinician" };
 
 // The signed-in shell. Shows a loading state, never page content, until
 // /auth/me has answered and the user's role matches the section. Rendered
@@ -72,18 +86,42 @@ export function SignedInShell({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="border-b border-line bg-surface">
-        <div className={`mx-auto flex ${width} flex-wrap items-center justify-between gap-4 px-4 py-3`}>
-          <p className="font-bold">StrideCheck</p>
-          <div className="flex items-center gap-4">
-            <p>Signed in as {user.displayName}</p>
-            <button
-              type="button"
-              onClick={logout}
-              className="button-secondary-sm"
-            >
-              Log out
-            </button>
-          </div>
+        {/* One row from 640 px. On phones two rows: the wordmark, the links and
+            Log out, then "Signed in as …" on its own line (order-last). Only
+            that text moves, and it is not focusable, so the Tab order still
+            follows the reading order. */}
+        <div className={`mx-auto flex ${width} flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3`}>
+          <Link href={homeFor(user.role)} className="font-bold">
+            StrideCheck
+          </Link>
+          <nav aria-label="Main">
+            <ul className="flex items-center gap-4">
+              {NAV_LINKS[user.role].map((link) => {
+                const current = pathname === link.href;
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      aria-current={current ? "page" : undefined}
+                      className={
+                        current
+                          ? "inline-flex min-h-10 items-center font-semibold text-primary underline decoration-2 underline-offset-8"
+                          : "inline-flex min-h-10 items-center hover:underline hover:underline-offset-8"
+                      }
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <p className="order-last basis-full text-sm text-muted sm:order-none sm:ml-auto sm:basis-auto">
+            Signed in as {user.displayName} ({ROLE_NAME[user.role]})
+          </p>
+          <button type="button" onClick={logout} className="button-secondary-sm ml-auto sm:ml-0">
+            Log out
+          </button>
         </div>
         {logoutFailed && (
           <p role="alert" className={`mx-auto ${width} px-4 pb-3 text-danger`}>

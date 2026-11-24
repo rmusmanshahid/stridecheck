@@ -1,7 +1,6 @@
 "use client";
 
 import { checkInDate } from "@stridecheck/shared";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { EmergencyBanner } from "@/components/emergency-banner";
 import { addDays } from "@/lib/dates";
@@ -84,12 +83,6 @@ export function PatientHome() {
           ) : (
             <CheckInForm items={questionnaire.data.items} plan={profile.data.exercisePlan} onSaved={onSaved} />
           )}
-
-          <p>
-            <Link href="/patient/history" className="font-medium text-primary underline">
-              See all your check-ins
-            </Link>
-          </p>
 
           <ScoresChart responses={responses.data} today={today} />
 
