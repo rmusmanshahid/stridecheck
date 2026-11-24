@@ -32,7 +32,7 @@ export function PatientRecord() {
   return (
     <div className="flex flex-col gap-8">
       <p>
-        <Link href="/clinician" className="font-medium text-blue-800 underline">
+        <Link href="/clinician" className="font-medium text-primary underline">
           Back to your patients
         </Link>
       </p>
@@ -52,7 +52,7 @@ export function PatientRecord() {
           <button
             type="button"
             onClick={() => void record.refetch()}
-            className="min-h-11 rounded border border-slate-500 px-4 py-2"
+            className="button-secondary"
           >
             Try again
           </button>

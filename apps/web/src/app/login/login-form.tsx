@@ -87,7 +87,7 @@ export function LoginForm() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="rounded border border-slate-500 px-3 py-2"
+            className="rounded border border-border px-3 py-2"
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -102,17 +102,17 @@ export function LoginForm() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="rounded border border-slate-500 px-3 py-2"
+            className="rounded border border-border px-3 py-2"
           />
         </div>
-        <p role="alert" className="min-h-6 text-red-800">
+        <p role="alert" className="min-h-6 text-danger">
           {error}
         </p>
         <button
           ref={submitRef}
           type="submit"
           disabled={submitting}
-          className="rounded bg-blue-800 px-4 py-2 font-medium text-white disabled:opacity-60"
+          className="button-primary"
         >
           {submitting ? "Signing in…" : "Sign in"}
         </button>

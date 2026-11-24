@@ -11,14 +11,14 @@ function AccountRow({ label, email, onUse }: { label: string; email: string; onU
   return (
     <li className="flex items-center justify-between gap-3 py-1">
       <span className="min-w-0">
-        <span className="block text-sm text-slate-700">{label}</span>
+        <span className="block text-sm text-muted">{label}</span>
         <span className="block font-mono text-sm break-words">{email}</span>
       </span>
       <button
         type="button"
         aria-label={`Use ${email}`}
         onClick={() => onUse(email)}
-        className="min-h-10 shrink-0 rounded border border-slate-500 px-3 text-sm font-medium"
+        className="button-secondary-sm shrink-0"
       >
         Use
       </button>
@@ -28,7 +28,7 @@ function AccountRow({ label, email, onUse }: { label: string; email: string; onU
 
 export function DemoAccounts({ onUse }: Props) {
   return (
-    <section aria-labelledby="demo-accounts" className="rounded border border-slate-400 px-4 py-3">
+    <section aria-labelledby="demo-accounts" className="rounded border border-line px-4 py-3">
       <h2 id="demo-accounts" className="font-semibold">
         Demo accounts
       </h2>

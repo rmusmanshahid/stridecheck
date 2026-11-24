@@ -17,7 +17,7 @@ export function HistoryTable() {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Your check-in history</h1>
       <p>
-        <Link href="/patient" className="font-medium text-blue-800 underline">
+        <Link href="/patient" className="font-medium text-primary underline">
           Back to today&apos;s check-in
         </Link>
       </p>
@@ -33,7 +33,7 @@ export function HistoryTable() {
               void responses.refetch();
               void profile.refetch();
             }}
-            className="min-h-11 rounded border border-slate-500 px-4 py-2"
+            className="button-secondary"
           >
             Try again
           </button>

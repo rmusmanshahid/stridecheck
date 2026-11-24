@@ -111,7 +111,7 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
           ref={summaryRef}
           tabIndex={-1}
           aria-labelledby="error-summary-title"
-          className="rounded border-4 border-red-700 p-4"
+          className="rounded border-4 border-danger p-4"
         >
           <h2 id="error-summary-title" className="text-lg font-bold">
             {CHECK_IN_MESSAGES.summaryTitle}
@@ -125,7 +125,7 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
                     event.preventDefault();
                     document.getElementById(firstOptionId(item))?.focus();
                   }}
-                  className="font-medium text-red-800 underline"
+                  className="font-medium text-danger underline"
                 >
                   {CHECK_IN_MESSAGES.missing(item)}
                 </a>
@@ -144,14 +144,14 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
           <fieldset
             key={item.linkId}
             aria-describedby={isMissing ? `${hintId} ${errorId}` : hintId}
-            className={isMissing ? "border-l-4 border-red-700 pl-4" : ""}
+            className={isMissing ? "border-l-4 border-danger pl-4" : ""}
           >
             <legend className="text-lg font-semibold">{item.text}</legend>
-            <p id={hintId} className="mt-1 text-slate-700">
+            <p id={hintId} className="mt-1 text-muted">
               {item.min} means {labels?.min ?? "lowest"}, {item.max} means {labels?.max ?? "highest"}.
             </p>
             {isMissing && (
-              <p id={errorId} className="mt-1 font-medium text-red-800">
+              <p id={errorId} className="mt-1 font-medium text-danger">
                 <span className="sr-only">Error: </span>
                 {CHECK_IN_MESSAGES.missing(item)}
               </p>
@@ -160,7 +160,7 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
               {range(item.min, item.max).map((value) => (
                 <label
                   key={value}
-                  className="flex min-h-11 min-w-14 cursor-pointer items-center justify-center gap-2 rounded border border-slate-500 px-2 has-checked:bg-slate-900 has-checked:text-white"
+                  className="flex min-h-11 min-w-14 cursor-pointer items-center justify-center gap-2 rounded border border-border px-2 has-checked:bg-ink has-checked:text-white"
                 >
                   <input
                     type="radio"
@@ -205,7 +205,7 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
       )}
 
       {failure && (
-        <p role="alert" className="font-medium text-red-800">
+        <p role="alert" className="font-medium text-danger">
           {failure}
         </p>
       )}
@@ -214,7 +214,7 @@ export function CheckInForm({ items, plan, onSaved }: Props) {
         <button
           type="submit"
           disabled={submit.isPending}
-          className="min-h-11 rounded bg-slate-900 px-6 py-2 font-semibold text-white disabled:opacity-60"
+          className="button-primary"
         >
           {submit.isPending ? "Saving…" : "Submit check-in"}
         </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AXIS_TEXT_COLOR, GRID_COLOR, SCALE_COLOR } from "@/lib/chart-colors";
 import { addDays, longDate, shortDate } from "@/lib/dates";
 import type { CheckIn } from "@/lib/patient-api";
 import { SCALES, type ScaleKey, summariseScores } from "@/lib/score-summary";
@@ -14,9 +15,9 @@ import { SCALES, type ScaleKey, summariseScores } from "@/lib/score-summary";
 const DAYS = 14;
 
 const LINE_STYLE: Record<ScaleKey, { stroke: string; dash?: string }> = {
-  pain: { stroke: "#1d4ed8" },
-  fatigue: { stroke: "#b45309", dash: "6 4" },
-  mobility: { stroke: "#047857", dash: "2 3" },
+  pain: { stroke: SCALE_COLOR.pain },
+  fatigue: { stroke: SCALE_COLOR.fatigue, dash: "6 4" },
+  mobility: { stroke: SCALE_COLOR.mobility, dash: "2 3" },
 };
 
 type Props = {
@@ -46,9 +47,14 @@ export function ScoresChart({ responses, today }: Props) {
       <div aria-hidden="true" className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} accessibilityLayer={false} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
-            <CartesianGrid stroke="#cbd5e1" strokeDasharray="3 3" />
-            <XAxis dataKey="label" interval="preserveStartEnd" tick={{ fill: "#334155", fontSize: 12 }} />
-            <YAxis domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} width={32} tick={{ fill: "#334155", fontSize: 12 }} />
+            <CartesianGrid stroke={GRID_COLOR} strokeDasharray="3 3" />
+            <XAxis dataKey="label" interval="preserveStartEnd" tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }} />
+            <YAxis
+              domain={[0, 10]}
+              ticks={[0, 2, 4, 6, 8, 10]}
+              width={32}
+              tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }}
+            />
             <Tooltip />
             <Legend />
             {SCALES.map(({ key, name }) => (

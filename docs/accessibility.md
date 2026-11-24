@@ -38,3 +38,30 @@ Checked by hand on 2026-11-23, locally after `pnpm seed`, in Chrome 157 on macOS
 - **Chart summaries,** with VoiceOver. The patient's 14-day chart and the three charts on a patient record each read out their text summary, and VoiceOver skipped the chart graphics.
 
 **Findings and fixes:** none.
+
+## Colour tokens (U1.1)
+
+From U1.1 the web app's colours come from named tokens in `apps/web/src/app/globals.css` (Tailwind 4 `@theme`), and its buttons from three shared styles: `button-primary`, `button-secondary` and `button-secondary-sm`. The tokens hold Tailwind 4 palette values in `oklch`; the build writes an sRGB fallback beside each one, and the ratios below were computed from those sRGB values with the WCAG 2.1 formula. As a check on the method, ink on white comes out at 17.83:1, against the 17.84:1 measured for the page headings in DevTools in S6.2.
+
+| Pair | Ratio | Needs |
+|---|---|---|
+| Body text: `ink` (#0f172b) on white | 17.83:1 | 4.5:1 |
+| Hints and secondary text: `muted` (#314158) on white | 10.36:1 | 4.5:1 |
+| Primary button text: white on `primary` (#193cb8) | 8.82:1 | 4.5:1 |
+| Primary button on hover: white on `primary-hover` (#1c398e) | 10.37:1 | 4.5:1 |
+| Links: `primary` on white | 8.82:1 | 4.5:1 |
+| Secondary button on hover: `ink` on `secondary-hover` (#f1f5f9) | 16.28:1 | 4.5:1 |
+| Selected score tile: white on `ink` | 17.83:1 | 4.5:1 |
+| Errors and alert text: `danger` (#9f0712) on white | 8.36:1 | 4.5:1 |
+| "No check-in" badge text: `warning` (#7b3306) on `warning-surface` (#fffbeb) | 8.73:1 | 4.5:1 |
+| Emergency banner text: `ink` on `warning-surface` | 17.19:1 | 4.5:1 |
+| Input and button outline: `border` (#62748e) on white | 4.76:1 | 3:1 (non-text) |
+| Alert and error outline: `danger` on white | 8.36:1 | 3:1 (non-text) |
+| Banner and badge outline: `warning-border` (#b75000) on `warning-surface` | 4.87:1 | 3:1 (non-text) |
+| Banner outline against the page: `warning-border` on white | 5.05:1 | 3:1 (non-text) |
+| Focus ring: `focus` (#1d4ed8) on white | 6.70:1 | 3:1 (non-text) |
+| Table rules and box outlines: `line` (#cad5e2) on white | 1.49:1 | none (decorative) |
+
+Disabled buttons (60% opacity, only while a request is in flight) are exempt from the contrast requirement. The chart colours did not change; they now come from one module, `apps/web/src/lib/chart-colors.ts`, and their ratios are in the S6.1 section above.
+
+**Findings and fixes:** none. Every pair with a requirement passes.
