@@ -29,6 +29,8 @@ export function PatientRecord() {
   // is acknowledged its day loses its diamond at once.
   const openAlerts = useOpenAlerts(id);
   const markedDates = alertDays(openAlerts.data ?? [], today, CHART_DAYS);
+  // The check-ins that raised an open alert, marked "Alert" in the table (U4.2).
+  const alertResponseIds = new Set((openAlerts.data ?? []).map((alert) => alert.responseId));
 
   const exerciseName = (exerciseId: string) =>
     record.data?.exercisePlan.find((exercise) => exercise.id === exerciseId)?.name ?? exerciseId;
@@ -132,6 +134,7 @@ export function PatientRecord() {
                 captionId="record-caption"
                 exerciseName={exerciseName}
                 fhirHref={(responseId) => `/api/v1/fhir/QuestionnaireResponse/${responseId}`}
+                alertResponseIds={alertResponseIds}
               />
             )}
           </section>
