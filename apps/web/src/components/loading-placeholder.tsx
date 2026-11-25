@@ -50,7 +50,7 @@ const SHAPES: Record<Shape, ReactNode> = {
     </div>
   ),
   charts: (
-    <div className="flex flex-col gap-6">
+    <div className="grid gap-6 lg:grid-cols-3">
       {repeat(3, (index) => (
         <Bar key={index} className="h-48 w-full" />
       ))}
