@@ -132,3 +132,22 @@ On a patient record the three 30-day charts sit in one row from 1024 px (about 3
 - **No severe-threshold line.** Dropped at `/next-task`: the threshold lives in the `AlertRule` row, which no API route returns, so a line at 8 would have been hard-coded and could go wrong unnoticed.
 
 **Findings and fixes:** none. Tests 13 to 18 are green; test 18 does not scan the record page (S6.1 "Limits").
+
+## Patient list on phones and alert rows (U4.1)
+
+On `/clinician` the columns are Patient, Open alerts, Name, Pathway, Last check-in, Latest total, Trend: Open alerts moved from last to second, matching the sort order (open alerts first). At 390 px the Patient and Open alerts columns end at 231 px, inside the 357 px the table's scrolling area shows, so both are visible without scrolling; the rest of the table scrolls inside its own container and the page does not scroll sideways. Each row header is still the `patientRef` alone.
+
+- **Table name.** The line "Patients by concern: open alerts first, then the longest since a check-in" was a `<caption>`, which is as wide as the table, so on phones it ran off the right edge with the table. It is now a paragraph above the scrolling area, inside the same card, and wraps to the screen; it names both the scrolling region and the table through `aria-labelledby`, so screen readers announce the same name as before.
+- **Alert rows.** A row with an open alert has a light red background, the new `danger-surface` token (red-50, `#fef2f2`), and a 4 px `danger` bar on its left edge, as well as the icon and "Alert (n)". The bar is an inset shadow, so it takes no width and the columns stay in line. "Alert (n)" no longer breaks across two lines on phones.
+
+| Pair | Ratio | Needs |
+|---|---|---|
+| Alert text: `danger` on `danger-surface` | 7.64:1 | 4.5:1 |
+| Links: `primary` on `danger-surface` | 8.07:1 | 4.5:1 |
+| Body text: `ink` on `danger-surface` | 16.30:1 | 4.5:1 |
+| Left bar: `danger` on `danger-surface` | 7.64:1 | 3:1 (non-text) |
+| Row background: `danger-surface` on white | 1.09:1 | none (the icon, the text and the bar carry the signal) |
+
+The "No check-in" badge keeps its own `warning-surface` background, so its ratio is unchanged. axe on `/clinician` (2026-11-25) at 390 px and 1280 px: no violations; 5 colour-contrast items to review, all the `aria-hidden` trend arrows, which axe cannot judge because they hold no letters.
+
+**Findings and fixes:** none.
