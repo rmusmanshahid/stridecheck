@@ -170,3 +170,11 @@ On a patient record each open alert now shows the three scores of the check-in t
 axe (2026-11-25) on SC-0001's record (a severe-score alert) and SC-0005's (a worsening alert) at 1280 px: no violations; neither scrolls sideways at 390 px.
 
 **Findings and fixes:** none.
+
+## Record summary (U5.3)
+
+Under a patient record's heading, a short description list (`<dl>`) replaces the pathway line: "Pathway", "Started" and "Exercise plan", each a term with its value beside it, in `ink` on the page background. The start date is the London date of the patient's start, in the long form ("Sunday, 25 October 2026"); the plan is a list, one exercise per item with its daily target ("Pendulum swings: 3 times a day"), as on `/patient`. Screen readers announce the list and its terms; no card is added, so the heading order is unchanged (`h1`, then `h2` "Open alerts").
+
+With the summary above it, the Open alerts heading starts 398 px from the top at 1280 px and 462 px at 390 px, still in the first screen. axe (2026-11-25) on SC-0003's record at 1280 px and 390 px: no violations; no sideways scroll at 390 px.
+
+**Findings and fixes:** none.

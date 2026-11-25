@@ -10,12 +10,14 @@ import { alertDays } from "@/lib/alert-days";
 import { ApiError } from "@/lib/api";
 import { ALERT_MARKER_COLOR } from "@/lib/chart-colors";
 import { useOpenAlerts, usePatientRecord, usePatientResponses } from "@/lib/clinician-api";
+import { longDate } from "@/lib/dates";
+import { dailyTarget } from "@/lib/exercise-target";
 import { SCALES } from "@/lib/score-summary";
 import { AlertsPanel } from "./alerts-panel";
 
 // /clinician/patients/[id]: one patient's record (SPEC §7): the patientRef in
-// the heading, the open alerts, three 30-day charts with text summaries, and
-// every check-in. The id comes from the URL in the browser, so nothing is
+// the heading, a summary with the start date and exercise plan (U5.3), the
+// open alerts, three 30-day charts with text summaries, and every check-in. The id comes from the URL in the browser, so nothing is
 // fetched until this page is opened.
 
 const CHART_DAYS = 30;
@@ -79,11 +81,34 @@ export function PatientRecord() {
               one is the document's title while the record is shown, and is
               removed when the record goes. */}
           <title>{`${record.data.patientRef} · Patient record · StrideCheck`}</title>
-          <div>
+          <div className="flex flex-col gap-3">
             <h1 className="text-2xl font-bold">
               {record.data.patientRef} · {record.data.name}
             </h1>
-            <p className="mt-1">{record.data.pathway}</p>
+            {/* The summary (U5.3): the pathway, the start date (the London
+                date of startedAt) and the exercise plan, all from the record
+                already loaded, in a short labelled list rather than a card,
+                so Open alerts stays near the top. */}
+            <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+              <dt className="font-semibold">Pathway</dt>
+              <dd>{record.data.pathway}</dd>
+              <dt className="font-semibold">Started</dt>
+              <dd>{longDate(checkInDate(new Date(record.data.startedAt)))}</dd>
+              <dt className="font-semibold">Exercise plan</dt>
+              <dd>
+                {record.data.exercisePlan.length === 0 ? (
+                  "No exercises in the plan."
+                ) : (
+                  <ul className="flex flex-col gap-1">
+                    {record.data.exercisePlan.map((exercise) => (
+                      <li key={exercise.id}>
+                        {exercise.name}: {dailyTarget(exercise.targetPerDay)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </dd>
+            </dl>
           </div>
 
           <AlertsPanel patientId={id} scoresByResponse={scoresByResponse} />
