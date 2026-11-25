@@ -71,3 +71,20 @@ describe("Patient table row (SPEC §8 test 14)", () => {
     }
   });
 });
+
+describe("Column order (test U4.1)", () => {
+  it("puts Open alerts straight after Patient, in the headers and in each row", async () => {
+    renderWithQueryClient(<PatientsTable />);
+    // Named by the paragraph above it, as tests 17 and 18 find it.
+    const table = await screen.findByRole("table", { name: /^Patients by concern/ });
+
+    const headers = within(table)
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers).toEqual(["Patient", "Open alerts", "Name", "Pathway", "Last check-in", "Latest total", "Trend"]);
+
+    const cells = within(await rowOf("SC-T001")).getAllByRole("cell");
+    expect(cells[0]?.textContent).toBe("Alert (2)");
+    expect(cells[1]?.textContent).toBe("Test Patient SC-T001");
+  });
+});
