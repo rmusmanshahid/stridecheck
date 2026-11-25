@@ -6,8 +6,10 @@ import { useParams } from "next/navigation";
 import { LoadingPlaceholder } from "@/components/loading-placeholder";
 import { ResponsesTable } from "@/components/responses-table";
 import { ScaleChart } from "@/components/scale-chart";
+import { alertDays } from "@/lib/alert-days";
 import { ApiError } from "@/lib/api";
-import { usePatientRecord, usePatientResponses } from "@/lib/clinician-api";
+import { ALERT_MARKER_COLOR } from "@/lib/chart-colors";
+import { useOpenAlerts, usePatientRecord, usePatientResponses } from "@/lib/clinician-api";
 import { SCALES } from "@/lib/score-summary";
 import { AlertsPanel } from "./alerts-panel";
 
@@ -23,6 +25,10 @@ export function PatientRecord() {
   const today = checkInDate(new Date());
   const record = usePatientRecord(id);
   const responses = usePatientResponses(id);
+  // The same query as the alerts panel's, so no second request; when an alert
+  // is acknowledged its day loses its diamond at once.
+  const openAlerts = useOpenAlerts(id);
+  const markedDates = alertDays(openAlerts.data ?? [], today, CHART_DAYS);
 
   const exerciseName = (exerciseId: string) =>
     record.data?.exercisePlan.find((exercise) => exercise.id === exerciseId)?.name ?? exerciseId;
@@ -79,23 +85,39 @@ export function PatientRecord() {
           <AlertsPanel patientId={id} />
 
           <section aria-labelledby="charts-title" className="card flex flex-col gap-6">
-            <h2 id="charts-title" className="text-xl font-bold">
-              Scores over the last {CHART_DAYS} days
-            </h2>
+            <div className="flex flex-col gap-1">
+              <h2 id="charts-title" className="text-xl font-bold">
+                Scores over the last {CHART_DAYS} days
+              </h2>
+              {/* The key to the diamonds (U3.2), only when a day is marked. */}
+              {responses.data && markedDates.size > 0 && (
+                <p className="flex items-center gap-2 text-sm text-muted">
+                  <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 shrink-0">
+                    <path d="M6 0 12 6 6 12 0 6Z" fill={ALERT_MARKER_COLOR} />
+                  </svg>
+                  A diamond marks a day with an open alert; the alerts are listed under Open alerts.
+                </p>
+              )}
+            </div>
             {responses.isPending && <LoadingPlaceholder label="Loading check-ins…" shape="charts" />}
             {responses.isError && <p role="alert">The check-ins could not be loaded.</p>}
-            {responses.data &&
-              SCALES.map(({ key, name }) => (
-                <ScaleChart
-                  key={key}
-                  title={name}
-                  headingId={`chart-${key}`}
-                  scale={key}
-                  responses={responses.data}
-                  today={today}
-                  days={CHART_DAYS}
-                />
-              ))}
+            {/* Three across from 1024 px, stacked below (U3.2). */}
+            {responses.data && (
+              <div className="grid gap-6 lg:grid-cols-3">
+                {SCALES.map(({ key, name }) => (
+                  <ScaleChart
+                    key={key}
+                    title={name}
+                    headingId={`chart-${key}`}
+                    scale={key}
+                    responses={responses.data}
+                    today={today}
+                    days={CHART_DAYS}
+                    markedDates={markedDates}
+                  />
+                ))}
+              </div>
+            )}
           </section>
 
           <section aria-labelledby="checkins-title" className="card flex flex-col gap-3">

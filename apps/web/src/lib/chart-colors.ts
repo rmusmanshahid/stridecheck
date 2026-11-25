@@ -12,5 +12,10 @@ export const SCALE_COLOR: Record<ScaleKey, string> = {
   mobility: "#047857", // emerald-700 (Tailwind 3)
 };
 
+// The diamond on a day with an open alert, on the clinician's record only
+// (U3.2): the `danger` token's colour. Its shape and size, not its colour, set
+// it apart from the round dots.
+export const ALERT_MARKER_COLOR = "#9f0712"; // red-800, the `danger` token
+
 export const GRID_COLOR = "#cbd5e1"; // slate-300 (Tailwind 3)
 export const AXIS_TEXT_COLOR = "#334155"; // slate-700 (Tailwind 3)

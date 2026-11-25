@@ -122,3 +122,13 @@ From U3.1 the patient's 14-day chart on `/patient` is three small charts, one pe
 - **Contrast.** The lines are the scale colours, pain `#1d4ed8` (6.70:1), fatigue `#b45309` (5.02:1) and mobility `#047857` (5.48:1) on white, and the axis labels `#334155` (10.35:1), all as recorded in S6.1. axe on `/patient` (2026-11-24, after `pnpm seed`): no violations; 57 colour-contrast items to review, all the axis labels of the three charts, which axe cannot judge on SVG (23 before, for the one chart and its legend).
 
 **Findings and fixes:** none. Test 18 is green. The patient page is longer: the charts' card is about 930 px tall at 1280 px and 990 px at 390 px.
+
+## Record charts and alert markers (U3.2)
+
+On a patient record the three 30-day charts sit in one row from 1024 px (about 300 px each) and stack below that; at 390 px nothing scrolls sideways.
+
+- **Alert markers.** A day with an open alert gets a diamond instead of the round dot, on all three charts: larger (12 px corner to corner, against a 6 px dot) and a different shape, so colour is not the only signal. It is `danger` red (`#9f0712`) with a white edge, 8.36:1 on white (3:1 needed for a graphic). When the alert is acknowledged the diamond goes at once. Patients' charts never show it: patients see no alerts (SPEC §7).
+- **Key.** When at least one day is marked, a line under the charts' heading says "A diamond marks a day with an open alert; the alerts are listed under Open alerts.", in `muted` text (10.36:1), with a diamond icon hidden from screen readers. The charts stay hidden from screen readers; the alerts panel lists the same alerts in text.
+- **No severe-threshold line.** Dropped at `/next-task`: the threshold lives in the `AlertRule` row, which no API route returns, so a line at 8 would have been hard-coded and could go wrong unnoticed.
+
+**Findings and fixes:** none. Tests 13 to 18 are green; test 18 does not scan the record page (S6.1 "Limits").
