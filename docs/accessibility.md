@@ -162,3 +162,11 @@ The check-in table on `/patient/history` and on a patient record shows the short
 axe (2026-11-25): SC-0001's record at 1280 px and the history page at 390 px, no violations; neither page scrolls sideways at 390 px. Test 18 does not scan these pages (S6.1 "Limits").
 
 **Findings and fixes:** none.
+
+## Alert detail (U5.2)
+
+On a patient record each open alert now shows the three scores of the check-in that raised it, as a line of plain text between the rule ("Severe score") and the check-in line: "Pain 8, fatigue 2, mobility 2", in `ink` on white (17.83:1). The scores come from the check-ins the record has already loaded; until they arrive the line is left out. No score is highlighted, so nothing relies on colour, and the page does not need the severe threshold (8). The Acknowledge buttons' names are unchanged ("Acknowledge severe score alert from Wednesday, 25 November 2026").
+
+axe (2026-11-25) on SC-0001's record (a severe-score alert) and SC-0005's (a worsening alert) at 1280 px: no violations; neither scrolls sideways at 390 px.
+
+**Findings and fixes:** none.

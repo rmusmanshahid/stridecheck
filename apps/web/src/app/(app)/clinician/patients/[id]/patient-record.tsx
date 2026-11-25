@@ -31,6 +31,8 @@ export function PatientRecord() {
   const markedDates = alertDays(openAlerts.data ?? [], today, CHART_DAYS);
   // The check-ins that raised an open alert, marked "Alert" in the table (U4.2).
   const alertResponseIds = new Set((openAlerts.data ?? []).map((alert) => alert.responseId));
+  // Each check-in's scores, for the alerts panel to show (U5.2).
+  const scoresByResponse = new Map((responses.data ?? []).map((response) => [response.id, response.answers]));
 
   const exerciseName = (exerciseId: string) =>
     record.data?.exercisePlan.find((exercise) => exercise.id === exerciseId)?.name ?? exerciseId;
@@ -84,7 +86,7 @@ export function PatientRecord() {
             <p className="mt-1">{record.data.pathway}</p>
           </div>
 
-          <AlertsPanel patientId={id} />
+          <AlertsPanel patientId={id} scoresByResponse={scoresByResponse} />
 
           <section aria-labelledby="charts-title" className="card flex flex-col gap-6">
             <div className="flex flex-col gap-1">
