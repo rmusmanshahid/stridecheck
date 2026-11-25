@@ -88,3 +88,19 @@ describe("Column order (test U4.1)", () => {
     expect(cells[1]?.textContent).toBe("Test Patient SC-T001");
   });
 });
+
+describe("Summary line (test U5.4)", () => {
+  it("counts the rows with open alerts, the rows with a no-check-in badge, and all rows", async () => {
+    renderWithQueryClient(<PatientsTable />);
+    await screen.findByRole("table");
+
+    // ROWS: SC-T001 has open alerts; SC-T004 (3 days), SC-T005 (7 days) and
+    // SC-T006 (never) show a badge; six patients in all.
+    const items = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "1 with open alerts",
+      "3 with no check-in for 3 days or more",
+      "6 patients",
+    ]);
+  });
+});

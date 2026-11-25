@@ -178,3 +178,11 @@ Under a patient record's heading, a short description list (`<dl>`) replaces the
 With the summary above it, the Open alerts heading starts 398 px from the top at 1280 px and 462 px at 390 px, still in the first screen. axe (2026-11-25) on SC-0003's record at 1280 px and 390 px: no violations; no sideways scroll at 390 px.
 
 **Findings and fixes:** none.
+
+## Patient list summary line (U5.4)
+
+Under "Your patients", above the table's card, a summary counts the rows already loaded: "2 with open alerts", "0 with no check-in for 3 days or more" (the rows that show a badge, including "No check-ins yet") and "5 patients". It is a list, so screen readers announce three items and read each count on its own. From 640 px the counts sit on one line with small dots between them, drawn in CSS with no text, so screen readers say nothing for them; below 640 px the counts stack, one per line, without dots, so no line starts with what looks like a bullet. The text is `ink` on the page background, with no colour or icon; zero counts are shown. The counts follow the list, so after an alert is acknowledged and the list refreshes, the open-alerts count drops.
+
+axe (2026-11-25) on `/clinician` at 1280 px and 390 px: no violations; no sideways scroll at 390 px.
+
+**Findings and fixes:** at 390 px the line first wrapped with a dot at the start of the second and third lines, which read as bullets on two items of three; the counts now stack without dots below 640 px.
