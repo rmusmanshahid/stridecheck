@@ -17,6 +17,13 @@ import { mediumDate } from "@/lib/dates";
 // rather than a <caption>, which is as wide as the table and so ran off the
 // screen on phones. A row with an open alert gets a light red background and
 // a red bar on its left edge, as well as the icon and "Alert (n)".
+//
+// U5.4: a summary line above the table counts, from the list already loaded,
+// the patients with open alerts, those whose row shows a no-check-in badge
+// (3 days or more, or no check-ins yet), and all patients. It is a list, so
+// screen readers read each count on its own; the dots between are drawn in
+// CSS and say nothing. On phones the counts stack, without dots, so no line
+// starts with what looks like a bullet.
 
 const BADGE_FROM_DAYS = 3;
 
@@ -46,13 +53,16 @@ export function TrendCell({ trend }: { trend: Trend | null }) {
   );
 }
 
+// The badge under the last check-in, or null when none is due. The summary
+// line counts the rows that have one.
+function badgeText(row: PatientListRow): string | null {
+  if (row.daysSinceCheckIn === null) return "No check-ins yet";
+  if (row.daysSinceCheckIn >= BADGE_FROM_DAYS) return `No check-in for ${row.daysSinceCheckIn} days`;
+  return null;
+}
+
 export function LastCheckInCell({ row }: { row: PatientListRow }) {
-  const badge =
-    row.daysSinceCheckIn === null
-      ? "No check-ins yet"
-      : row.daysSinceCheckIn >= BADGE_FROM_DAYS
-        ? `No check-in for ${row.daysSinceCheckIn} days`
-        : null;
+  const badge = badgeText(row);
   return (
     <div className="flex flex-col items-start gap-1">
       {row.lastCheckInAt && <span className="whitespace-nowrap">{mediumDate(checkInDate(new Date(row.lastCheckInAt)))}</span>}
@@ -62,6 +72,27 @@ export function LastCheckInCell({ row }: { row: PatientListRow }) {
         </span>
       )}
     </div>
+  );
+}
+
+export function PatientsSummary({ rows }: { rows: PatientListRow[] }) {
+  const counts = [
+    `${rows.filter((row) => row.openAlerts > 0).length} with open alerts`,
+    `${rows.filter((row) => badgeText(row) !== null).length} with no check-in for ${BADGE_FROM_DAYS} days or more`,
+    `${rows.length} ${rows.length === 1 ? "patient" : "patients"}`,
+  ];
+  return (
+    // On phones one count per line; from `sm` one line, with dots between.
+    <ul className="flex flex-col gap-x-2 gap-y-1 sm:flex-row sm:flex-wrap">
+      {counts.map((count) => (
+        <li
+          key={count}
+          className="flex items-center gap-2 sm:not-first:before:size-1 sm:not-first:before:rounded-full sm:not-first:before:bg-current"
+        >
+          {count}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -88,6 +119,8 @@ export function PatientsTable() {
       )}
 
       {patients.data && patients.data.length === 0 && <p>You have no assigned patients.</p>}
+
+      {patients.data && patients.data.length > 0 && <PatientsSummary rows={patients.data} />}
 
       {patients.data && patients.data.length > 0 && (
         <div className="card flex flex-col gap-2">
