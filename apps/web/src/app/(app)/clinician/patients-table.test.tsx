@@ -81,7 +81,7 @@ describe("Column order (test U4.1)", () => {
     const headers = within(table)
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
-    expect(headers).toEqual(["Patient", "Open alerts", "Name", "Pathway", "Last check-in", "Latest total", "Trend"]);
+    expect(headers).toEqual(["Patient", "Open alerts", "Name", "Pathway", "Last check-in", "Latest total (out of 30)", "Trend"]);
 
     const cells = within(await rowOf("SC-T001")).getAllByRole("cell");
     expect(cells[0]?.textContent).toBe("Alert (2)");

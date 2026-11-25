@@ -151,3 +151,14 @@ On `/clinician` the columns are Patient, Open alerts, Name, Pathway, Last check-
 The "No check-in" badge keeps its own `warning-surface` background, so its ratio is unchanged. axe on `/clinician` (2026-11-25) at 390 px and 1280 px: no violations; 5 colour-contrast items to review, all the `aria-hidden` trend arrows, which axe cannot judge because they hold no letters.
 
 **Findings and fixes:** none.
+
+## Check-in tables: dates, totals and alert rows (U4.2)
+
+The check-in table on `/patient/history` and on a patient record shows the shorter date, "Wed, 25 Nov 2026", in its row headers; the "View as FHIR" link's name keeps the long date ("View as FHIR, check-in of Wednesday, 25 November 2026, opens in a new tab"). The total columns say what the total is out of: "Total (out of 30)" in both tables and "Latest total (out of 30)" on `/clinician`. The table's rows now align to the top, as the patient list's do.
+
+- **Alert rows, record only.** A check-in that raised an open alert shows the warning icon and the word "Alert" under its date, in `danger` red on white (8.36:1). The mark is inside the row header, so the row's name is "Wed, 25 Nov 2026 Alert" and screen readers hear it with each cell of the row; the icon is decorative, so nothing says "Warning Alert". When the alert is acknowledged the mark goes at once.
+- **Patients see no alerts.** The patient's history never marks a check-in (SPEC §7); signed in as SC-0001, whose latest check-in raised an alert, the history page has no "Alert" text.
+
+axe (2026-11-25): SC-0001's record at 1280 px and the history page at 390 px, no violations; neither page scrolls sideways at 390 px. Test 18 does not scan these pages (S6.1 "Limits").
+
+**Findings and fixes:** none.

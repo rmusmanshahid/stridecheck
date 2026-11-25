@@ -103,7 +103,7 @@ export function PatientsTable() {
                   <th scope="col" className="py-2 pr-4">Name</th>
                   <th scope="col" className="py-2 pr-4">Pathway</th>
                   <th scope="col" className="py-2 pr-4">Last check-in</th>
-                  <th scope="col" className="py-2 pr-4">Latest total</th>
+                  <th scope="col" className="py-2 pr-4">Latest total (out of 30)</th>
                   <th scope="col" className="py-2 pr-4">Trend</th>
                 </tr>
               </thead>
