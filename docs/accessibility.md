@@ -186,3 +186,13 @@ Under "Your patients", above the table's card, a summary counts the rows already
 axe (2026-11-25) on `/clinician` at 1280 px and 390 px: no violations; no sideways scroll at 390 px.
 
 **Findings and fixes:** at 390 px the line first wrapped with a dot at the start of the second and third lines, which read as bullets on two items of three; the counts now stack without dots below 640 px.
+
+## "Show all" on long check-in tables (U5.5)
+
+The check-in table on `/patient/history` and on a patient record shows the newest 14 check-ins, with a secondary button under it, "Show all 31 check-ins". The table's name is unchanged ("Your check-ins, newest first"). After the button, every check-in shows, the button goes, and keyboard focus moves to the date of the first row that was hidden (row 15), so a keyboard or screen reader user carries on reading where the new rows start. That cell takes focus from the script only (`tabIndex={-1}`), so it adds no tab stop: on the record the next Tab goes to that row's "View as FHIR" link. Each visit starts with 14 rows again.
+
+- **Focus ring on the cell.** Drawn outside the cell, as elsewhere, the ring was clipped on the left by the table's scroll container and ran into the next cell's number. A focused `th` now draws its ring 3 px inside itself (`th:focus-visible` in `globals.css`), and the Date column has 8 px of left padding so the ring clears the date.
+
+axe (2026-11-25), before and after "Show all", on SC-0003's record at 1280 px and 390 px and on SC-0001's history at 390 px: no violations; no sideways scroll at 390 px. Checked by keyboard: Tab to the button, Enter, and focus is on the 15th date with the ring visible.
+
+**Findings and fixes:** the clipped focus ring above, fixed before the change was finished.

@@ -32,6 +32,15 @@
 }
 
 /*
+ * A table cell that takes focus (the first row shown by "Show all", U5.5)
+ * draws its ring inside itself: outside, the table's scroll container clips
+ * it and it runs into the next cell.
+ */
+th:focus-visible {
+  outline-offset: -3px;
+}
+
+/*
  * Buttons (U1.1): one primary and one secondary style, and a compact
  * secondary for the header's Log out and the demo accounts' "Use". Each is
  * complete on its own: do not add padding or height classes next to one,
