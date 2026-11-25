@@ -11,8 +11,9 @@ import { PatientRecord } from "./patient-record";
 // Test U4.2, the record's side: the check-in table on a patient record marks
 // the check-in that raised an open alert, and only that one, with "Alert"
 // under its date. Test U5.2: the open alert shows the three scores of that
-// check-in. The record, check-ins and open alerts come from the API mocked
-// with MSW; the page reads the patient id from the URL.
+// check-in. Test U5.3: the summary under the heading shows the start date
+// and the exercise plan. The record, check-ins and open alerts come from the
+// API mocked with MSW; the page reads the patient id from the URL.
 
 const PATIENT_ID = "11111111-1111-4111-8111-111111111111";
 
@@ -23,8 +24,12 @@ const RECORD: Record = {
   patientRef: "SC-T001",
   name: "Test Patient One",
   pathway: "Test pathway",
-  startedAt: "2026-11-01T00:00:00.000Z",
-  exercisePlan: [],
+  // 23:30 UTC on 24 October is 00:30 on the 25th in London (still on BST).
+  startedAt: "2026-10-24T23:30:00.000Z",
+  exercisePlan: [
+    { id: "heel-slides", name: "Heel slides", targetPerDay: 3 },
+    { id: "quad-sets", name: "Quad sets", targetPerDay: 1 },
+  ],
 };
 
 const checkIn = (checkInDate: string, pain = 4, fatigue = 4, mobility = 4): CheckIn => ({
@@ -90,5 +95,21 @@ describe("Alert detail on a patient record (test U5.2)", () => {
 
     // The line appears once the check-ins have loaded.
     expect(await within(alert).findByText("Pain 8, fatigue 3, mobility 3")).toBeTruthy();
+  });
+});
+
+describe("Record summary (test U5.3)", () => {
+  it("shows the pathway, the start date and the exercise plan with each daily target", async () => {
+    renderWithQueryClient(<PatientRecord />);
+    await screen.findByRole("heading", { level: 1, name: "SC-T001 · Test Patient One" });
+
+    expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual(["Pathway", "Started", "Exercise plan"]);
+    const [pathway, started, plan] = screen.getAllByRole("definition");
+    expect(pathway?.textContent).toBe("Test pathway");
+    expect(started?.textContent).toBe(longDate("2026-10-25"));
+    expect(within(plan!).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Heel slides: 3 times a day",
+      "Quad sets: 1 time a day",
+    ]);
   });
 });
